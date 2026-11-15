@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="TrafficSim/TrafficSim.vcxproj" />
+  <Project Path="TrafficSim/TrafficSim.vcxproj" Id="4a963d86-2e46-4f5c-85b5-9d6e318dd908" />
 </Solution>
