@@ -7,7 +7,7 @@ using namespace std;
 class Vehicle
 {
 public:
-	int id;
+	int vehicleId;
 	string numberPlate;
 	string vehicleType;
 	bool isEmergency;
