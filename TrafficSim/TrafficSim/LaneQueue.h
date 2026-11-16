@@ -1,0 +1,30 @@
+#ifndef LANEQUEUE_H
+#define LANEQUEUE_H
+
+#include "Vehicle.h"
+
+struct Node
+{
+	Vehicle vehicle;
+	Node* next;
+	Node(Vehicle& v);
+};
+
+class LaneQueue
+{
+public:
+	Node* front;
+	Node* rear;
+	int size;
+	int LaneID;
+	LaneQueue(int id=0);
+	void enqueue(Vehicle& newVehicle);
+	bool dequeue(Vehicle& removedVehicle);
+	bool isEmpty();
+	int getID();
+	int getSize();
+	void clear();
+	~LaneQueue();
+};
+
+#endif
