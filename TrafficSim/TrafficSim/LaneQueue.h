@@ -20,6 +20,7 @@ public:
 	LaneQueue(int id=0);
 	void enqueue(Vehicle& newVehicle);
 	bool dequeue(Vehicle& removedVehicle);
+	bool peek(Vehicle& frontVehicle);
 	bool isEmpty();
 	int getID();
 	int getSize();
