@@ -4,6 +4,7 @@
 #include "Event.h"
 #include "LaneQueue.h"
 #include "PriorityQueue.h"
+#include "MaxHeap.h"
 
 using namespace std;
 
@@ -197,6 +198,38 @@ void demonstrateTrafficSignal()
     signal.setState(SignalState::RED);
     signal.display();
 }
+void demonstrateMaxHeap()
+{
+    cout << "\n========== MAX HEAP DEMONSTRATION ==========\n";
+
+    // Create MaxHeap with capacity 10
+    MaxHeap congestionHeap(10);
+
+    cout << "\nInserting intersection congestion values...\n";
+
+    congestionHeap.insert(12);
+    congestionHeap.insert(35);
+    congestionHeap.insert(8);
+    congestionHeap.insert(24);
+
+    cout << "\nCurrent MaxHeap:\n";
+    congestionHeap.Display();
+
+    cout << "\nMaximum Congestion: "
+        << congestionHeap.getMax() << endl;
+
+    cout << "\nExtracting maximum congestion...\n";
+
+    int removed = congestionHeap.extractMax();
+
+    cout << "Removed congestion: " << removed << endl;
+
+    cout << "\nHeap after extraction:\n";
+    congestionHeap.Display();
+
+    cout << "\nNew Maximum Congestion: "
+        << congestionHeap.getMax() << endl;
+}
 
 int main()
 {
@@ -214,6 +247,7 @@ int main()
     demonstratePriorityQueue();
 
     demonstrateTrafficSignal();
-
+    demonstrateMaxHeap();
     return 0;
 }
+
