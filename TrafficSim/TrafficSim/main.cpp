@@ -1,13 +1,195 @@
 #include <iostream>
-#include"Event.h"
+#include "Vehicle.h"
+#include "Event.h"
+#include "LaneQueue.h"
+#include "PriorityQueue.h"
+
 using namespace std;
-int main() {
-	cout << "Hello, Traffic Simulation!" << endl;
-	cout << "Project Members : \n";
-	cout << "1. Member 1: Abdullah\n";
-	cout << "2. Member 2: Ahmed\n";
-	cout << "3. Member 3: Nouman\n";
-	cout << "Hash maps,queues,linked lists,graphs,trees,stacks,arrays are used in this project" << endl;
-	cout << "\nTest1 passed";
-	return 0;
+
+Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,int destination,double arrivalTime)
+{
+    Vehicle vehicle{};
+
+    vehicle.vehicleId = id;
+    vehicle.numberPlate = plate;
+    vehicle.vehicleType = type;
+    vehicle.isEmergency = emergency;
+    vehicle.source = source;
+    vehicle.destination = destination;
+    vehicle.arrivalTime = arrivalTime;
+    vehicle.waitingTime = 0;
+
+    return vehicle;
+}
+
+void demonstrateVehicles()
+{
+    cout << "\n========== VEHICLE DEMONSTRATION ==========\n";
+
+    Vehicle car = createVehicle(1, "CAR-101", "Car", false, 1, 3, 2.5);
+
+    Vehicle ambulance = createVehicle(2, "AMB-202", "Ambulance", true, 2, 4, 3.0);
+
+    cout << "Vehicle ID: " << car.vehicleId << endl;
+    cout << "Number Plate: " << car.numberPlate << endl;
+    cout << "Vehicle Type: " << car.vehicleType << endl;
+    cout << "Emergency: "<< (car.isEmergency ? "Yes" : "No") << endl;
+
+    cout << "\nVehicle ID: " << ambulance.vehicleId << endl;
+    cout << "Number Plate: " << ambulance.numberPlate << endl;
+    cout << "Vehicle Type: " << ambulance.vehicleType << endl;
+    cout << "Emergency: "<< (ambulance.isEmergency ? "Yes" : "No") << endl;
+}
+
+void demonstrateEvents()
+{
+    cout << "\n========== EVENT DEMONSTRATION ==========\n";
+
+    Event arrivalEvent{};
+
+    arrivalEvent.eventTime = 5.5;
+    arrivalEvent.type = EventType::VEHICLE_ARRIVAL;
+
+    arrivalEvent.vehicle = createVehicle(3, "CAR-303", "Car", false, 1, 2, 5.5);
+
+    arrivalEvent.intersectionID = 1;
+    arrivalEvent.laneID = 2;
+
+    cout << "Event Time: " << arrivalEvent.eventTime << endl;
+
+    cout << "Event Type: ";
+
+    if (arrivalEvent.type == EventType::VEHICLE_ARRIVAL)
+    {
+        cout << "Vehicle Arrival\n";
+    }
+    else
+    {
+        cout << "Signal Change\n";
+    }
+
+    cout << "Vehicle Plate: "
+        << arrivalEvent.vehicle.numberPlate << endl;
+
+    cout << "Intersection ID: "<< arrivalEvent.intersectionID << endl;
+
+    cout << "Lane ID: "<< arrivalEvent.laneID << endl;
+}
+
+
+
+void demonstrateLaneQueue()
+{
+    cout << "\n========== LANE QUEUE DEMONSTRATION ==========\n";
+
+    LaneQueue lane1(1);
+
+    Vehicle car = createVehicle(10, "CAR-101", "Car", false, 1, 3, 1.0);
+
+    Vehicle bus = createVehicle(11, "BUS-202", "Bus", false, 1, 4, 2.0);
+
+    Vehicle truck = createVehicle(12, "TRK-303", "Truck", false, 1, 2, 3.0);
+
+    cout << "\nInserting vehicles into Lane 1...\n";
+
+    lane1.enqueue(car);
+    lane1.enqueue(bus);
+    lane1.enqueue(truck);
+
+    cout << "\nLane ID: " << lane1.getLaneID() << endl;
+    cout << "Queue Size: " << lane1.getSize() << endl;
+
+    lane1.display();
+
+    Vehicle frontVehicle{};
+
+    if (lane1.peek(frontVehicle))
+    {
+        cout << "\nFirst vehicle: "<< frontVehicle.numberPlate << endl;
+    }
+
+    Vehicle removedVehicle{};
+
+    if (lane1.dequeue(removedVehicle))
+    {
+        cout << "\nRemoved Vehicle: "<< removedVehicle.numberPlate << endl;
+    }
+
+    cout << "\nLane after dequeue:\n";
+
+    lane1.display();
+
+    cout << "\nRemaining Vehicles: "<< lane1.getSize() << endl;
+}
+
+
+
+void demonstratePriorityQueue()
+{
+    cout << "\n========== PRIORITY QUEUE DEMONSTRATION ==========\n";
+
+    PriorityQueue emergencyQueue;
+
+    Vehicle ambulance = createVehicle(20, "AMB-101", "Ambulance", true, 1, 3, 1.0);
+
+    Vehicle fireTruck = createVehicle(21, "FIRE-202", "Fire Truck", true, 2, 4, 2.0);
+
+    Vehicle police = createVehicle(22, "POL-303", "Police Vehicle", true, 3, 1, 3.0);
+
+    cout << "\nInserting emergency vehicles...\n";
+
+    emergencyQueue.enqueue(ambulance, 3);
+    emergencyQueue.enqueue(fireTruck, 2);
+    emergencyQueue.enqueue(police, 3);
+
+    cout << "\nPriority Queue Size: "<< emergencyQueue.getSize() << endl;
+
+    emergencyQueue.display();
+
+    Vehicle frontVehicle{};
+    int frontPriority;
+
+    if (emergencyQueue.peek(frontVehicle, frontPriority))
+    {
+        cout << "\nNext emergency vehicle: "<< frontVehicle.numberPlate << endl;
+
+        cout << "Priority: "<< frontPriority << endl;
+    }
+
+    cout << "\nProcessing Emergency Vehicles:\n";
+
+    Vehicle removedVehicle{};
+    int removedPriority;
+
+    while (emergencyQueue.dequeue(removedVehicle, removedPriority))
+    {
+        cout << "Vehicle: "
+            << removedVehicle.numberPlate
+            << " | Type: "
+            << removedVehicle.vehicleType
+            << " | Priority: "
+            << removedPriority << endl;
+    }
+
+    cout << "\nRemaining Emergency Vehicles: "
+        << emergencyQueue.getSize() << endl;
+}
+
+
+int main()
+{
+    cout << "============================================\n";
+    cout << "       TRAFFIC INTERSECTION SIMULATION\n";
+    cout << "          CURRENT MODULE DEMO\n";
+    cout << "============================================\n";
+
+    demonstrateVehicles();
+
+    demonstrateEvents();
+
+    demonstrateLaneQueue();
+
+    demonstratePriorityQueue();
+
+    return 0;
 }

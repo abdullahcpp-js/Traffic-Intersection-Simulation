@@ -15,7 +15,7 @@ struct Event
 	Vehicle vehicle{};
 	EventType type = EventType::VEHICLE_ARRIVAL;
 	
-	int interdectionID = -1;
+	int intersectionID = -1;
 	int laneID = -1;
 };
 

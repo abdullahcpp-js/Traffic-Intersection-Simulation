@@ -142,6 +142,7 @@
     <ClCompile Include="Event.h" />
     <ClCompile Include="LaneQueue.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="PriorityQueue.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LaneQueue.h" />

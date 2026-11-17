@@ -3,19 +3,18 @@
 
 #include "Vehicle.h"
 
+struct Node
+{
+    Vehicle vehicle;
+    int priority;
+    Node* next;
+
+    Node(Vehicle& v, int p);
+};
+
 class PriorityQueue
 {
 private:
-
-    struct Node
-    {
-        Vehicle vehicle;
-        int priority;
-        Node* next;
-
-        Node(const Vehicle& v, int p);
-    };
-
     Node* front;
     Node* rear;
 
