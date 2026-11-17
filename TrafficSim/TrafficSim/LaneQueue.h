@@ -22,7 +22,7 @@ public:
 	bool dequeue(Vehicle& removedVehicle);
 	bool peek(Vehicle& frontVehicle);
 	bool isEmpty();
-	int getID();
+	int getLaneID();
 	int getSize();
 	void clear();
 	void display();
