@@ -1,3 +1,4 @@
+#include "TrafficSignal.h"
 #include <iostream>
 #include "Vehicle.h"
 #include "Event.h"
@@ -76,8 +77,6 @@ void demonstrateEvents()
     cout << "Lane ID: "<< arrivalEvent.laneID << endl;
 }
 
-
-
 void demonstrateLaneQueue()
 {
     cout << "\n========== LANE QUEUE DEMONSTRATION ==========\n";
@@ -121,8 +120,6 @@ void demonstrateLaneQueue()
 
     cout << "\nRemaining Vehicles: "<< lane1.getSize() << endl;
 }
-
-
 
 void demonstratePriorityQueue()
 {
@@ -175,6 +172,31 @@ void demonstratePriorityQueue()
         << emergencyQueue.getSize() << endl;
 }
 
+void demonstrateTrafficSignal()
+{
+    cout << "\n========== TRAFFIC SIGNAL DEMONSTRATION ==========\n";
+
+    TrafficSignal signal(10, 3, 8);
+
+    cout << "\nInitial Signal:\n";
+    signal.display();
+
+    cout << "\nChanging Signal:\n";
+    signal.changeSignal();
+    signal.display();
+
+    cout << "\nUpdating Time by 4 seconds:\n";
+    signal.updateTime(4);
+    signal.display();
+
+    cout << "\nUpdating Time by 8 seconds:\n";
+    signal.updateTime(8);
+    signal.display();
+
+    cout << "\nManually Changing Signal to RED:\n";
+    signal.setState(SignalState::RED);
+    signal.display();
+}
 
 int main()
 {
@@ -190,6 +212,8 @@ int main()
     demonstrateLaneQueue();
 
     demonstratePriorityQueue();
+
+    demonstrateTrafficSignal();
 
     return 0;
 }
