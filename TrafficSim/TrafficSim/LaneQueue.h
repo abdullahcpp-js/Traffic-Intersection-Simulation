@@ -16,7 +16,7 @@ public:
 	Node* front;
 	Node* rear;
 	int size;
-	int LaneID;
+	int laneID;
 	LaneQueue(int id=0);
 	void enqueue(Vehicle& newVehicle);
 	bool dequeue(Vehicle& removedVehicle);
@@ -25,6 +25,7 @@ public:
 	int getID();
 	int getSize();
 	void clear();
+	void display();
 	~LaneQueue();
 };
 
