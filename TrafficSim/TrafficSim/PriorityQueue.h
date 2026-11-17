@@ -1,27 +1,27 @@
+
 #ifndef PRIORITYQUEUE_H
 #define PRIORITYQUEUE_H
 
 #include "Vehicle.h"
 
-struct Node
+struct PriorityNode
 {
     Vehicle vehicle;
     int priority;
-    Node* next;
+    PriorityNode* next;
 
-    Node(Vehicle& v, int p);
+    PriorityNode(Vehicle& v, int p);
 };
 
 class PriorityQueue
 {
 private:
-    Node* front;
-    Node* rear;
+    PriorityNode* front;
+    PriorityNode* rear;
 
     int size;
 
 public:
-
     PriorityQueue();
 
     void enqueue(Vehicle& vehicle, int priority);

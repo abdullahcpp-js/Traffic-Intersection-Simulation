@@ -4,7 +4,7 @@
 
 using namespace std;
 
-Node::Node(Vehicle& v, int p): vehicle(v), priority(p), next(nullptr)
+PriorityNode::PriorityNode(Vehicle& v, int p): vehicle(v), priority(p), next(nullptr)
 {}
 
 PriorityQueue::PriorityQueue()
@@ -14,7 +14,7 @@ PriorityQueue::PriorityQueue()
 
 void PriorityQueue::enqueue(Vehicle& vehicle, int priority)
 {
-    Node* newNode = new Node(vehicle, priority);
+    PriorityNode* newNode = new PriorityNode(vehicle, priority);
 
     if (isEmpty())
     {
@@ -30,7 +30,7 @@ void PriorityQueue::enqueue(Vehicle& vehicle, int priority)
 
     else
     {
-        Node* current = front;
+        PriorityNode* current = front;
 
         while (current->next != nullptr &&
             current->next->priority >= priority)
@@ -59,7 +59,7 @@ bool PriorityQueue::dequeue(
         return false;
     }
 
-    Node* temp = front;
+    PriorityNode* temp = front;
 
     removedVehicle = temp->vehicle;
     removedPriority = temp->priority;
@@ -111,7 +111,7 @@ void PriorityQueue::display()
         return;
     }
 
-    Node* current = front;
+    PriorityNode* current = front;
 
     cout << "\nEmergency Vehicles:\n";
     cout << "-----------------------------------\n";
@@ -140,7 +140,7 @@ void PriorityQueue::clear()
 {
     while (front != nullptr)
     {
-        Node* temp = front;
+        PriorityNode* temp = front;
 
         front = front->next;
 
