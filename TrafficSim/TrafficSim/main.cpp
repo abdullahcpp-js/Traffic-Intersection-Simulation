@@ -230,6 +230,48 @@ void demonstrateMaxHeap()
         << congestionHeap.getMax() << endl;
 }
 
+void demonstrateMaxHeapEdgeCases()
+{
+    cout << "\n========== MAX HEAP EDGE CASE TESTING ==========\n";
+    cout << "\nTEST 1: Extracting from an empty heap\n";
+
+    MaxHeap emptyHeap(3);
+
+    int result = emptyHeap.extractMax();
+
+    cout << "Returned value: " << result << endl;
+    cout << "\nTEST 2: Inserting into a full heap\n";
+
+    MaxHeap fullHeap(3);
+
+    fullHeap.insert(10);
+    fullHeap.insert(20);
+    fullHeap.insert(30);
+    fullHeap.insert(40);
+
+    cout << "Heap after insertion attempts:\n";
+    fullHeap.Display();
+    cout << "\nTEST 3: Extracting all elements\n";
+
+    MaxHeap orderHeap(5);
+
+    orderHeap.insert(15);
+    orderHeap.insert(40);
+    orderHeap.insert(10);
+    orderHeap.insert(30);
+    orderHeap.insert(20);
+
+    cout << "Extracted values: ";
+
+    while (!orderHeap.isEmpty())
+    {
+        cout << orderHeap.extractMax() << " ";
+    }
+
+    cout << "\nHeap testing completed!\n";
+}
+
+
 int main()
 {
     cout << "============================================\n";
@@ -247,6 +289,7 @@ int main()
 
     demonstrateTrafficSignal();
     demonstrateMaxHeap();
+    demonstrateMaxHeapEdgeCases();
     return 0;
 }
 
