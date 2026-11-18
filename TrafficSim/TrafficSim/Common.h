@@ -1,5 +1,6 @@
+#ifndef COMMON_H
+#define COMMON_H
 
-#pragma once
 
 enum class SignalState
 {
@@ -26,3 +27,5 @@ enum class EventType
     SIGNAL_CHANGE,
     VEHICLE_DEPARTURE
 };
+
+#endif

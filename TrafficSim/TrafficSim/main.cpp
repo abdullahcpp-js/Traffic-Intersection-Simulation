@@ -202,7 +202,6 @@ void demonstrateMaxHeap()
 {
     cout << "\n========== MAX HEAP DEMONSTRATION ==========\n";
 
-    // Create MaxHeap with capacity 10
     MaxHeap congestionHeap(10);
 
     cout << "\nInserting intersection congestion values...\n";
