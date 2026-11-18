@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Event.h" />
+    <ClCompile Include="FileManager.cpp" />
     <ClCompile Include="LaneQueue.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MaxHeap.cpp" />
@@ -148,11 +149,15 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
+    <ClInclude Include="Filemanager.h" />
     <ClInclude Include="LaneQueue.h" />
     <ClInclude Include="MaxHeap.h" />
     <ClInclude Include="PriorityQueue.h" />
     <ClInclude Include="TrafficSignal.h" />
     <ClInclude Include="Vehicle.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\..\..\..\Desktop\vehicle.csv" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

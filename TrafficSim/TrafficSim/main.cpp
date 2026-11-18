@@ -5,7 +5,8 @@
 #include "LaneQueue.h"
 #include "PriorityQueue.h"
 #include "MaxHeap.h"
-
+#include "FileManager.h"
+#include <vector>
 using namespace std;
 
 Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,int destination,double arrivalTime)
@@ -271,6 +272,38 @@ void demonstrateMaxHeapEdgeCases()
     cout << "\nHeap testing completed!\n";
 }
 
+void demonstrateFileManager()
+{
+    cout << "\n========== FILE MANAGER DEMONSTRATION ==========\n";
+
+    FileManager manager;
+    vector<Vehicle> vehicles;
+
+    bool success = manager.loadVehiclesfromfile(
+        "dataset/vehicle.csv",
+        vehicles
+    );
+
+    if (success)
+    {
+        cout << "\nLoaded Vehicle Records:\n";
+
+        for (const Vehicle& v : vehicles)
+        {
+            cout << "\nVehicle ID: " << v.vehicleId;
+            cout << "\nNumber Plate: " << v.numberPlate;
+            cout << "\nVehicle Type: " << v.vehicleType;
+            cout << "\nEmergency: "
+                << (v.isEmergency ? "Yes" : "No");
+            cout << "\nSource: " << v.source;
+            cout << "\nDestination: " << v.destination;
+            cout << "\nArrival Time: " << v.arrivalTime;
+            cout << "\nWaiting Time: " << v.waitingTime;
+            cout << "\n-----------------------------\n";
+        }
+    }
+}
+
 
 int main()
 {
@@ -290,6 +323,7 @@ int main()
     demonstrateTrafficSignal();
     demonstrateMaxHeap();
     demonstrateMaxHeapEdgeCases();
+    demonstrateFileManager();
     return 0;
 }
 
