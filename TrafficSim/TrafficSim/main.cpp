@@ -272,6 +272,7 @@ void demonstrateMaxHeapEdgeCases()
     cout << "\nHeap testing completed!\n";
 }
 
+
 void demonstrateFileManager()
 {
     cout << "\n========== FILE MANAGER DEMONSTRATION ==========\n";
@@ -280,7 +281,7 @@ void demonstrateFileManager()
     vector<Vehicle> vehicles;
 
     bool success = manager.loadVehiclesfromfile(
-        "dataset/vehicle.csv",
+        "Dataset/vehicle.csv",
         vehicles
     );
 
@@ -302,7 +303,12 @@ void demonstrateFileManager()
             cout << "\n-----------------------------\n";
         }
     }
+    else
+    {
+        cout << "Unable to load vehicle dataset!" << endl;
+    }
 }
+
 
 
 int main()
