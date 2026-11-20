@@ -1,0 +1,6 @@
+VehicleID,numberPlate,vehicleType,isEmergency,source,destination,arrivatTime,waitingTime
+1,CAR-101,Car,0,1,3,2.5,0
+2,AMB-202,Ambulance,1,2,4,3,0
+3,BUS-303,Bus,0,1,2,5.5,0
+4,POL-404,Police,1,3,1,7,0
+5,TRK-505,Truck,0,4,2,8.5,0
