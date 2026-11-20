@@ -152,6 +152,7 @@
     <ClInclude Include="Filemanager.h" />
     <ClInclude Include="LaneQueue.h" />
     <ClInclude Include="MaxHeap.h" />
+    <ClInclude Include="MinHeap.h" />
     <ClInclude Include="PriorityQueue.h" />
     <ClInclude Include="TrafficSignal.h" />
     <ClInclude Include="Vehicle.h" />

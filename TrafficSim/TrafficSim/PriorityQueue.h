@@ -1,44 +1,44 @@
-
 #ifndef PRIORITYQUEUE_H
 #define PRIORITYQUEUE_H
 
 #include "Vehicle.h"
 
-struct PriorityNode
-{
-    Vehicle vehicle;
-    int priority;
-    PriorityNode* next;
-
-    PriorityNode(Vehicle& v, int p);
-};
-
 class PriorityQueue
 {
 private:
-    PriorityNode* front;
-    PriorityNode* rear;
 
+    struct Node
+    {
+        Vehicle vehicle;
+        Node* next;
+
+        Node(const Vehicle& v);
+    };
+
+    Node* front;
+    Node* rear;
     int size;
 
 public:
+
     PriorityQueue();
 
-    void enqueue(Vehicle& vehicle, int priority);
+    void enqueue(const Vehicle& vehicle);
 
-    bool dequeue(Vehicle& removedVehicle, int& removedPriority);
+    bool dequeue(Vehicle& removedVehicle);
 
-    bool peek(Vehicle& frontVehicle, int& frontPriority);
+    bool peek(Vehicle& frontVehicle) const;
 
-    bool isEmpty();
+    bool isEmpty() const;
 
-    int getSize();
+    int getSize() const;
 
-    void display();
+    void display() const;
 
     void clear();
 
     ~PriorityQueue();
+
 };
 
 #endif
