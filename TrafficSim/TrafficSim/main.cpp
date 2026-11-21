@@ -6,6 +6,7 @@
 #include "PriorityQueue.h"
 #include "MaxHeap.h"
 #include "FileManager.h"
+#include "Intersection.h"
 #include <vector>
 using namespace std;
 
@@ -199,6 +200,7 @@ void demonstrateTrafficSignal()
     signal.setState(SignalState::RED);
     signal.display();
 }
+
 void demonstrateMaxHeap()
 {
     cout << "\n========== MAX HEAP DEMONSTRATION ==========\n";
@@ -272,7 +274,6 @@ void demonstrateMaxHeapEdgeCases()
     cout << "\nHeap testing completed!\n";
 }
 
-
 void demonstrateFileManager()
 {
     cout << "\n========== FILE MANAGER DEMONSTRATION ==========\n";
@@ -309,6 +310,28 @@ void demonstrateFileManager()
     }
 }
 
+void demonstrateIntersection()
+{
+    cout << "\n========== INTERSECTION DEMONSTRATION ==========\n";
+
+    Intersection intersection(1, 4);
+
+    intersection.addLane(1);
+    intersection.addLane(2);
+
+    Vehicle car = createVehicle(30, "CAR-301", "Car", false, 1, 2, 1.0);
+
+    Vehicle bus = createVehicle(31, "BUS-302", "Bus", false, 1, 3, 2.0);
+
+    Vehicle ambulance = createVehicle(32, "AMB-303", "Ambulance", true, 2, 4, 3.0);
+
+    intersection.getLane(1)->enqueue(car);
+    intersection.getLane(1)->enqueue(bus);
+
+    intersection.getLane(2)->enqueue(ambulance);
+
+    intersection.display();
+}
 
 
 int main()
@@ -330,6 +353,7 @@ int main()
     demonstrateMaxHeap();
     demonstrateMaxHeapEdgeCases();
     demonstrateFileManager();
+    demonstrateIntersection();
     return 0;
 }
 
