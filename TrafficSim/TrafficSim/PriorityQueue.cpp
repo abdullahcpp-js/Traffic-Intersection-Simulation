@@ -1,24 +1,27 @@
+
 #include "PriorityQueue.h"
 #include <iostream>
 
 using namespace std;
 
-PriorityQueue::Node::Node(const Vehicle& v)
-    : vehicle(v), next(nullptr){}
+PriorityQueue::Node::Node(const Vehicle& v, int p)
+    : vehicle(v), priority(p), next(nullptr) {
+}
 
 PriorityQueue::PriorityQueue()
-    : front(nullptr), rear(nullptr), size(0){}
+    : front(nullptr), rear(nullptr), size(0) {
+}
 
-void PriorityQueue::enqueue(const Vehicle& vehicle)
+void PriorityQueue::enqueue(const Vehicle& vehicle, int priority)
 {
-    Node* newNode = new Node(vehicle);
+    Node* newNode = new Node(vehicle, priority);
 
     if (isEmpty())
     {
         front = newNode;
         rear = newNode;
     }
-    else if (vehicle.priority > front->vehicle.priority)
+    else if (priority > front->priority)
     {
         newNode->next = front;
         front = newNode;
@@ -28,7 +31,7 @@ void PriorityQueue::enqueue(const Vehicle& vehicle)
         Node* current = front;
 
         while (current->next != nullptr &&
-            current->next->vehicle.priority >= vehicle.priority)
+            current->next->priority >= priority)
         {
             current = current->next;
         }
@@ -45,23 +48,20 @@ void PriorityQueue::enqueue(const Vehicle& vehicle)
     size++;
 }
 
-bool PriorityQueue::dequeue(Vehicle& removedVehicle)
+bool PriorityQueue::dequeue(Vehicle& removedVehicle, int& removedPriority)
 {
     if (isEmpty())
-    {
         return false;
-    }
 
     Node* temp = front;
 
     removedVehicle = temp->vehicle;
+    removedPriority = temp->priority;
 
     front = front->next;
 
     if (front == nullptr)
-    {
         rear = nullptr;
-    }
 
     delete temp;
     size--;
@@ -69,14 +69,13 @@ bool PriorityQueue::dequeue(Vehicle& removedVehicle)
     return true;
 }
 
-bool PriorityQueue::peek(Vehicle& frontVehicle) const
+bool PriorityQueue::peek(Vehicle& frontVehicle, int& frontPriority) const
 {
     if (isEmpty())
-    {
         return false;
-    }
 
     frontVehicle = front->vehicle;
+    frontPriority = front->priority;
 
     return true;
 }
@@ -107,7 +106,7 @@ void PriorityQueue::display() const
     while (current != nullptr)
     {
         cout << "Vehicle ID: "
-            << current->vehicle.vehicleID << endl;
+            << current->vehicle.vehicleId << endl;
 
         cout << "Number Plate: "
             << current->vehicle.numberPlate << endl;
@@ -119,7 +118,7 @@ void PriorityQueue::display() const
             << (current->vehicle.isEmergency ? "Yes" : "No") << endl;
 
         cout << "Priority: "
-            << current->vehicle.priority << endl;
+            << current->priority << endl;
 
         cout << "-----------------------------------\n";
 
@@ -132,9 +131,7 @@ void PriorityQueue::clear()
     while (front != nullptr)
     {
         Node* temp = front;
-
         front = front->next;
-
         delete temp;
     }
 

@@ -1,3 +1,4 @@
+
 #ifndef PRIORITYQUEUE_H
 #define PRIORITYQUEUE_H
 
@@ -6,13 +7,13 @@
 class PriorityQueue
 {
 private:
-
     struct Node
     {
         Vehicle vehicle;
+        int priority;
         Node* next;
 
-        Node(const Vehicle& v);
+        Node(const Vehicle& v, int p);
     };
 
     Node* front;
@@ -20,14 +21,13 @@ private:
     int size;
 
 public:
-
     PriorityQueue();
 
-    void enqueue(const Vehicle& vehicle);
+    void enqueue(const Vehicle& vehicle, int priority);
 
-    bool dequeue(Vehicle& removedVehicle);
+    bool dequeue(Vehicle& removedVehicle, int& removedPriority);
 
-    bool peek(Vehicle& frontVehicle) const;
+    bool peek(Vehicle& frontVehicle, int& frontPriority) const;
 
     bool isEmpty() const;
 
@@ -38,7 +38,6 @@ public:
     void clear();
 
     ~PriorityQueue();
-
 };
 
 #endif
