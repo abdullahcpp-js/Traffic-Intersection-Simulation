@@ -151,6 +151,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
+    <ClInclude Include="DatasetGenerator.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="FileManager.h" />
     <ClInclude Include="Graph.h" />
