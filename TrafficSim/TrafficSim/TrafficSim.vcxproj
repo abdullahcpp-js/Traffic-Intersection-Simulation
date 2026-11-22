@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="FileManager.cpp" />
+    <ClCompile Include="Graph.cpp" />
     <ClCompile Include="Intersection.cpp" />
     <ClCompile Include="LaneQueue.cpp" />
     <ClCompile Include="main.cpp" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Common.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="FileManager.h" />
+    <ClInclude Include="Graph.h" />
     <ClInclude Include="Intersection.h" />
     <ClInclude Include="LaneQueue.h" />
     <ClInclude Include="MaxHeap.h" />

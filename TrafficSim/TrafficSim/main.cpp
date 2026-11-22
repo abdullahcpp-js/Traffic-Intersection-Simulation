@@ -7,6 +7,7 @@
 #include "MaxHeap.h"
 #include "FileManager.h"
 #include "Intersection.h"
+#include "Graph.h"
 #include <vector>
 using namespace std;
 
@@ -333,6 +334,36 @@ void demonstrateIntersection()
     intersection.display();
 }
 
+void demonstrateGraph()
+{
+    cout << "\n========== GRAPH DEMONSTRATION ==========\n";
+
+    Graph roadNetwork(5);
+
+    roadNetwork.addIntersection(1);
+    roadNetwork.addIntersection(2);
+    roadNetwork.addIntersection(3);
+    roadNetwork.addIntersection(4);
+
+    roadNetwork.addRoad(1, 2, 2.5);
+    roadNetwork.addRoad(1, 3, 4.0);
+    roadNetwork.addRoad(2, 3, 1.5);
+    roadNetwork.addRoad(3, 4, 3.0);
+
+    roadNetwork.displayGraph();
+
+    cout << "\nChecking routes:\n";
+
+    if (roadNetwork.findRoute(1, 4))
+        cout << "Route exists from 1 to 4.\n";
+    else
+        cout << "No route found.\n";
+
+    if (roadNetwork.findRoute(4, 1))
+        cout << "Route exists from 4 to 1.\n";
+    else
+        cout << "No route found.\n";
+}
 
 int main()
 {
@@ -342,18 +373,15 @@ int main()
     cout << "============================================\n";
 
     demonstrateVehicles();
-
     demonstrateEvents();
-
     demonstrateLaneQueue();
-
     demonstratePriorityQueue();
-
     demonstrateTrafficSignal();
     demonstrateMaxHeap();
     demonstrateMaxHeapEdgeCases();
     demonstrateFileManager();
     demonstrateIntersection();
+    demonstrateGraph();
     return 0;
 }
 
