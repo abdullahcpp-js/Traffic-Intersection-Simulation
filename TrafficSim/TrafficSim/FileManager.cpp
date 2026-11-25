@@ -70,12 +70,13 @@ bool FileManager::loadVehiclesfromfile(
 
         try
         {
-            Vehicle v;
+            Vehicle v{};
 
             v.vehicleId = stoi(data[0]);
             v.numberPlate = data[1];
             v.vehicleType = data[2];
             v.isEmergency = (data[3] == "1");
+            v.priority = v.isEmergency ? 3 : 1;
             v.source = stoi(data[4]);
             v.destination = stoi(data[5]);
             v.arrivalTime = stod(data[6]);

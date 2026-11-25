@@ -31,7 +31,7 @@ private:
 public:
 
     VehicleModule();
-
+    ~VehicleModule();
     bool addLane(int laneID, int sourceIntersection, int destinationIntersection);
 
     LaneQueue* getLaneQueue(int laneID);

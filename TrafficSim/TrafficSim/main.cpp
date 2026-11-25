@@ -20,6 +20,7 @@ Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,
     vehicle.numberPlate = plate;
     vehicle.vehicleType = type;
     vehicle.isEmergency = emergency;
+    vehicle.priority = emergency ? 3 : 1;
     vehicle.source = source;
     vehicle.destination = destination;
     vehicle.arrivalTime = arrivalTime;

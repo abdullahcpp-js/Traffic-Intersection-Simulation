@@ -1,14 +1,21 @@
+
 #include "VehicleModule.h"
 #include <iostream>
 
 using namespace std;
+
 
 VehicleModule::LaneNode::LaneNode(
     int laneID,
     int sourceIntersection,
     int destinationIntersection)
 {
-    lane = new Lane(laneID, sourceIntersection, destinationIntersection);
+    lane = new Lane(
+        laneID,
+        sourceIntersection,
+        destinationIntersection
+    );
+
     next = nullptr;
 }
 
@@ -23,10 +30,26 @@ VehicleModule::VehicleModule()
     emergencyQueue(),
     eventQueue(),
     datasetGenerator()
+{}
+VehicleModule::~VehicleModule()
 {
+    LaneNode* current = lanes;
+
+    while (current != nullptr)
+    {
+        LaneNode* temp = current;
+
+        current = current->next;
+
+        delete temp;
+    }
+
+    lanes = nullptr;
+    laneCount = 0;
 }
 
-VehicleModule::LaneNode* VehicleModule::findLaneNode(int laneID) const
+VehicleModule::LaneNode*
+VehicleModule::findLaneNode(int laneID) const
 {
     LaneNode* current = lanes;
 
@@ -53,12 +76,21 @@ bool VehicleModule::addLane(
         return false;
     }
 
+    
+    if (getLaneByRoute(
+        sourceIntersection,
+        destinationIntersection) != nullptr)
+    {
+        return false;
+    }
+
     LaneNode* newNode = new LaneNode(
         laneID,
         sourceIntersection,
         destinationIntersection
     );
 
+    
     if (lanes == nullptr)
     {
         lanes = newNode;
@@ -67,6 +99,7 @@ bool VehicleModule::addLane(
     {
         LaneNode* current = lanes;
 
+      
         while (current->next != nullptr)
         {
             current = current->next;
@@ -76,8 +109,10 @@ bool VehicleModule::addLane(
     }
 
     laneCount++;
+
     return true;
 }
+
 
 LaneQueue* VehicleModule::getLaneQueue(int laneID)
 {
@@ -111,8 +146,10 @@ Lane* VehicleModule::getLaneByRoute(
 
     while (current != nullptr)
     {
-        if (current->lane->getSourceIntersection() == sourceIntersection &&
-            current->lane->getDestinationIntersection() == destinationIntersection)
+        if (
+            current->lane->getSourceIntersection() == sourceIntersection &&
+            current->lane->getDestinationIntersection() == destinationIntersection
+            )
         {
             return current->lane;
         }
@@ -123,8 +160,12 @@ Lane* VehicleModule::getLaneByRoute(
     return nullptr;
 }
 
-bool VehicleModule::enqueueVehicle(const Vehicle& vehicle, int laneID)
+
+bool VehicleModule::enqueueVehicle(
+    const Vehicle& vehicle,
+    int laneID)
 {
+
     LaneNode* laneNode = findLaneNode(laneID);
 
     if (laneNode == nullptr)
@@ -132,47 +173,57 @@ bool VehicleModule::enqueueVehicle(const Vehicle& vehicle, int laneID)
         return false;
     }
 
-    if (laneNode->lane->getSourceIntersection() != vehicle.source ||
-        laneNode->lane->getDestinationIntersection() != vehicle.destination)
+    
+    if (
+        laneNode->lane->getSourceIntersection() != vehicle.source ||
+        laneNode->lane->getDestinationIntersection() != vehicle.destination
+        )
     {
         return false;
     }
+    Vehicle vehicleCopy = vehicle;
 
+    laneNode->lane->getVehicleQueue().enqueue(vehicleCopy);
+
+    
     if (vehicle.isEmergency)
     {
         emergencyQueue.enqueue(vehicle, vehicle.priority);
-    }
-    else
-    {
-        Vehicle vehicleCopy = vehicle;
-        laneNode->lane->getVehicleQueue().enqueue(vehicleCopy);
     }
 
     return true;
 }
 
-bool VehicleModule::dequeueEmergencyVehicle(Vehicle& removedVehicle)
+bool VehicleModule::dequeueEmergencyVehicle(
+    Vehicle& removedVehicle)
 {
     int removedPriority = 0;
 
-    if (!emergencyQueue.dequeue(removedVehicle, removedPriority))
+    if (!emergencyQueue.dequeue(
+        removedVehicle,
+        removedPriority))
     {
         return false;
     }
 
     removedVehicle.priority = removedPriority;
+
     return true;
 }
 
-bool VehicleModule::peekEmergencyVehicle(Vehicle& frontVehicle) const
+bool VehicleModule::peekEmergencyVehicle(
+    Vehicle& frontVehicle) const
 {
     int frontPriority = 0;
 
-    if (!emergencyQueue.peek(frontVehicle, frontPriority))
+    if (!emergencyQueue.peek(
+        frontVehicle,
+        frontPriority))
     {
         return false;
     }
 
     frontVehicle.priority = frontPriority;
+
     return true;
 }

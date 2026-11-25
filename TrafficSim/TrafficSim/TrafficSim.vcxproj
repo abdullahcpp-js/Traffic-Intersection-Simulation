@@ -139,6 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+<<<<<<< Updated upstream
     <ClCompile Include="DatasetGenerator.cpp" />
     <ClCompile Include="FileManager.cpp" />
     <ClCompile Include="Graph.cpp" />
@@ -168,6 +169,9 @@
     <ClInclude Include="TrafficSignal.h" />
     <ClInclude Include="Vehicle.h" />
     <ClInclude Include="VehicleModule.h" />
+=======
+    <ClCompile Include="main.cpp" />
+>>>>>>> Stashed changes
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
