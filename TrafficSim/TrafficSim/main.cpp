@@ -9,6 +9,7 @@
 #include "Intersection.h"
 #include "Graph.h"
 #include <vector>
+#include "Simulation.h"
 using namespace std;
 
 Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,int destination,double arrivalTime)
@@ -364,6 +365,19 @@ void demonstrateGraph()
     else
         cout << "No route found.\n";
 }
+void demonstrateSimulationEngine() {
+	cout << "\n===================Simulation Engine Demonstration====================\n";
+	Simulation simulation;
+	if (simulation.initialize("dataset/vehicle.csv")) {
+		simulation.run();
+	}
+
+    else
+    {
+        cout << "Unable to start simulation!\n";
+
+    }
+}
 
 int main()
 {
@@ -382,6 +396,7 @@ int main()
     demonstrateFileManager();
     demonstrateIntersection();
     demonstrateGraph();
+	demonstrateSimulationEngine();
     return 0;
 }
 
