@@ -6,6 +6,8 @@
 #include "PriorityQueue.h"
 #include "MaxHeap.h"
 #include "FileManager.h"
+#include "Intersection.h"
+#include "Graph.h"
 #include <vector>
 using namespace std;
 
@@ -199,6 +201,7 @@ void demonstrateTrafficSignal()
     signal.setState(SignalState::RED);
     signal.display();
 }
+
 void demonstrateMaxHeap()
 {
     cout << "\n========== MAX HEAP DEMONSTRATION ==========\n";
@@ -272,7 +275,6 @@ void demonstrateMaxHeapEdgeCases()
     cout << "\nHeap testing completed!\n";
 }
 
-
 void demonstrateFileManager()
 {
     cout << "\n========== FILE MANAGER DEMONSTRATION ==========\n";
@@ -309,7 +311,59 @@ void demonstrateFileManager()
     }
 }
 
+void demonstrateIntersection()
+{
+    cout << "\n========== INTERSECTION DEMONSTRATION ==========\n";
 
+    Intersection intersection(1, 4);
+
+    intersection.addLane(1);
+    intersection.addLane(2);
+
+    Vehicle car = createVehicle(30, "CAR-301", "Car", false, 1, 2, 1.0);
+
+    Vehicle bus = createVehicle(31, "BUS-302", "Bus", false, 1, 3, 2.0);
+
+    Vehicle ambulance = createVehicle(32, "AMB-303", "Ambulance", true, 2, 4, 3.0);
+
+    intersection.getLane(1)->enqueue(car);
+    intersection.getLane(1)->enqueue(bus);
+
+    intersection.getLane(2)->enqueue(ambulance);
+
+    intersection.display();
+}
+
+void demonstrateGraph()
+{
+    cout << "\n========== GRAPH DEMONSTRATION ==========\n";
+
+    Graph roadNetwork(5);
+
+    roadNetwork.addIntersection(1);
+    roadNetwork.addIntersection(2);
+    roadNetwork.addIntersection(3);
+    roadNetwork.addIntersection(4);
+
+    roadNetwork.addRoad(1, 2, 2.5);
+    roadNetwork.addRoad(1, 3, 4.0);
+    roadNetwork.addRoad(2, 3, 1.5);
+    roadNetwork.addRoad(3, 4, 3.0);
+
+    roadNetwork.displayGraph();
+
+    cout << "\nChecking routes:\n";
+
+    if (roadNetwork.findRoute(1, 4))
+        cout << "Route exists from 1 to 4.\n";
+    else
+        cout << "No route found.\n";
+
+    if (roadNetwork.findRoute(4, 1))
+        cout << "Route exists from 4 to 1.\n";
+    else
+        cout << "No route found.\n";
+}
 
 int main()
 {
@@ -319,17 +373,15 @@ int main()
     cout << "============================================\n";
 
     demonstrateVehicles();
-
     demonstrateEvents();
-
     demonstrateLaneQueue();
-
     demonstratePriorityQueue();
-
     demonstrateTrafficSignal();
     demonstrateMaxHeap();
     demonstrateMaxHeapEdgeCases();
     demonstrateFileManager();
+    demonstrateIntersection();
+    demonstrateGraph();
     return 0;
 }
 

@@ -8,6 +8,7 @@ class Vehicle
 {
 public:
 	int vehicleId;
+	int priority;
 	string numberPlate;
 	string vehicleType;
 	bool isEmergency;
