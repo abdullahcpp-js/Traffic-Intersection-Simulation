@@ -150,6 +150,7 @@
     <ClCompile Include="PriorityQueue.cpp" />
     <ClCompile Include="Simulation.cpp" />
     <ClCompile Include="TrafficSignal.cpp" />
+    <ClCompile Include="VehicleModule.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common.h" />
@@ -166,6 +167,7 @@
     <ClInclude Include="Simulation.h" />
     <ClInclude Include="TrafficSignal.h" />
     <ClInclude Include="Vehicle.h" />
+    <ClInclude Include="VehicleModule.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

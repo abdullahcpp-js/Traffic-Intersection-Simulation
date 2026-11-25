@@ -1,0 +1,178 @@
+#include "VehicleModule.h"
+#include <iostream>
+
+using namespace std;
+
+VehicleModule::LaneNode::LaneNode(
+    int laneID,
+    int sourceIntersection,
+    int destinationIntersection)
+{
+    lane = new Lane(laneID, sourceIntersection, destinationIntersection);
+    next = nullptr;
+}
+
+VehicleModule::LaneNode::~LaneNode()
+{
+    delete lane;
+}
+
+VehicleModule::VehicleModule()
+    : lanes(nullptr),
+    laneCount(0),
+    emergencyQueue(),
+    eventQueue(),
+    datasetGenerator()
+{
+}
+
+VehicleModule::LaneNode* VehicleModule::findLaneNode(int laneID) const
+{
+    LaneNode* current = lanes;
+
+    while (current != nullptr)
+    {
+        if (current->lane->getLaneID() == laneID)
+        {
+            return current;
+        }
+
+        current = current->next;
+    }
+
+    return nullptr;
+}
+
+bool VehicleModule::addLane(
+    int laneID,
+    int sourceIntersection,
+    int destinationIntersection)
+{
+    if (findLaneNode(laneID) != nullptr)
+    {
+        return false;
+    }
+
+    LaneNode* newNode = new LaneNode(
+        laneID,
+        sourceIntersection,
+        destinationIntersection
+    );
+
+    if (lanes == nullptr)
+    {
+        lanes = newNode;
+    }
+    else
+    {
+        LaneNode* current = lanes;
+
+        while (current->next != nullptr)
+        {
+            current = current->next;
+        }
+
+        current->next = newNode;
+    }
+
+    laneCount++;
+    return true;
+}
+
+LaneQueue* VehicleModule::getLaneQueue(int laneID)
+{
+    LaneNode* node = findLaneNode(laneID);
+
+    if (node == nullptr)
+    {
+        return nullptr;
+    }
+
+    return &node->lane->getVehicleQueue();
+}
+
+const LaneQueue* VehicleModule::getLaneQueue(int laneID) const
+{
+    LaneNode* node = findLaneNode(laneID);
+
+    if (node == nullptr)
+    {
+        return nullptr;
+    }
+
+    return &node->lane->getVehicleQueue();
+}
+
+Lane* VehicleModule::getLaneByRoute(
+    int sourceIntersection,
+    int destinationIntersection) const
+{
+    LaneNode* current = lanes;
+
+    while (current != nullptr)
+    {
+        if (current->lane->getSourceIntersection() == sourceIntersection &&
+            current->lane->getDestinationIntersection() == destinationIntersection)
+        {
+            return current->lane;
+        }
+
+        current = current->next;
+    }
+
+    return nullptr;
+}
+
+bool VehicleModule::enqueueVehicle(const Vehicle& vehicle, int laneID)
+{
+    LaneNode* laneNode = findLaneNode(laneID);
+
+    if (laneNode == nullptr)
+    {
+        return false;
+    }
+
+    if (laneNode->lane->getSourceIntersection() != vehicle.source ||
+        laneNode->lane->getDestinationIntersection() != vehicle.destination)
+    {
+        return false;
+    }
+
+    if (vehicle.isEmergency)
+    {
+        emergencyQueue.enqueue(vehicle, vehicle.priority);
+    }
+    else
+    {
+        Vehicle vehicleCopy = vehicle;
+        laneNode->lane->getVehicleQueue().enqueue(vehicleCopy);
+    }
+
+    return true;
+}
+
+bool VehicleModule::dequeueEmergencyVehicle(Vehicle& removedVehicle)
+{
+    int removedPriority = 0;
+
+    if (!emergencyQueue.dequeue(removedVehicle, removedPriority))
+    {
+        return false;
+    }
+
+    removedVehicle.priority = removedPriority;
+    return true;
+}
+
+bool VehicleModule::peekEmergencyVehicle(Vehicle& frontVehicle) const
+{
+    int frontPriority = 0;
+
+    if (!emergencyQueue.peek(frontVehicle, frontPriority))
+    {
+        return false;
+    }
+
+    frontVehicle.priority = frontPriority;
+    return true;
+}
