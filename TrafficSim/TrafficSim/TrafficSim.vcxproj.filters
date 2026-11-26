@@ -48,11 +48,7 @@
     <ClCompile Include="DatasetGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-
     <ClCompile Include="VehicleModule.cpp">
-
-    <ClCompile Include="Simulation.cpp">
-
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -96,13 +92,11 @@
     <ClInclude Include="Lane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-
     <ClInclude Include="VehicleModule.h">
       <Filter>Header Files</Filter>
-
+    </ClInclude>
     <ClInclude Include="Simulation.h">
-      <Filter>Source Files</Filter>
-
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

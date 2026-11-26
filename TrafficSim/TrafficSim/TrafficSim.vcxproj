@@ -149,7 +149,6 @@
     <ClCompile Include="MaxHeap.cpp" />
     <ClCompile Include="MinHeap.cpp" />
     <ClCompile Include="PriorityQueue.cpp" />
-    <ClCompile Include="Simulation.cpp" />
     <ClCompile Include="TrafficSignal.cpp" />
     <ClCompile Include="VehicleModule.cpp" />
   </ItemGroup>
