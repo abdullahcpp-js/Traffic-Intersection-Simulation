@@ -10,6 +10,7 @@
 #include "Graph.h"
 #include <vector>
 #include "Simulation.h"
+#include "HashTable.h"
 using namespace std;
 
 Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,int destination,double arrivalTime)
@@ -374,12 +375,47 @@ void demonstrateSimulationEngine() {
 	}
 
     else
+
     {
         cout << "Unable to start simulation!\n";
 
     }
 }
 
+void demonstrateHashTable()
+{
+    cout << "\n========== HASH TABLE DEMONSTRATION ==========\n";
+
+    HashTable vehicleTable(10);
+
+    Vehicle car = createVehicle(40, "CAR-301", "Car", false, 1, 2, 1.0);
+    Vehicle bus = createVehicle(41, "BUS-302", "Bus", false, 2, 3, 2.0);
+    Vehicle ambulance = createVehicle(42, "AMB-303", "Ambulance", true, 3, 4, 3.0);
+
+    vehicleTable.insert(car);
+    vehicleTable.insert(bus);
+    vehicleTable.insert(ambulance);
+
+    vehicleTable.display();
+
+    Vehicle foundVehicle;
+
+    cout << "\nSearching for CAR-301:\n";
+
+    if (vehicleTable.search("CAR-301", foundVehicle))
+        cout << "Vehicle found: " << foundVehicle.numberPlate << endl;
+    else
+        cout << "Vehicle not found.\n";
+
+    cout << "\nRemoving BUS-302:\n";
+
+    if (vehicleTable.remove("BUS-302"))
+        cout << "Vehicle removed successfully.\n";
+    else
+        cout << "Vehicle not found.\n";
+
+    vehicleTable.display();
+}
 int main()
 {
     cout << "============================================\n";
@@ -398,6 +434,7 @@ int main()
     demonstrateIntersection();
     demonstrateGraph();
 	demonstrateSimulationEngine();
+    demonstrateHashTable();
     return 0;
 }
 
