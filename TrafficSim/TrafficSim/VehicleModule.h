@@ -43,6 +43,12 @@ public:
 
     bool dequeueEmergencyVehicle(Vehicle& removedVehicle);
     bool peekEmergencyVehicle(Vehicle& frontVehicle) const;
+
+    bool insertEvent(const Event& event);
+    bool extractNextEvent(Event& removedEvent);
+    bool peekNextEvent(Event& earliestEvent) const;
+
+    Vehicle generateVehicle(int vehicleID);
 };
 
 #endif

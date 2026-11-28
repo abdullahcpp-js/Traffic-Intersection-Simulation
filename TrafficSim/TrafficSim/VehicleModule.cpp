@@ -1,4 +1,3 @@
-
 #include "VehicleModule.h"
 #include <iostream>
 
@@ -226,4 +225,25 @@ bool VehicleModule::peekEmergencyVehicle(
     frontVehicle.priority = frontPriority;
 
     return true;
+}
+
+bool VehicleModule::insertEvent(const Event& event)
+{
+    eventQueue.insert(event);
+    return true;
+}
+
+bool VehicleModule::extractNextEvent(Event& removedEvent)
+{
+    return eventQueue.extractMin(removedEvent);
+}
+
+bool VehicleModule::peekNextEvent(Event& earliestEvent) const
+{
+    return eventQueue.peek(earliestEvent);
+}
+
+Vehicle VehicleModule::generateVehicle(int vehicleID)
+{
+    return datasetGenerator.generateVehicle(vehicleID);
 }
