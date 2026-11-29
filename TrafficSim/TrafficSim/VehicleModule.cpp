@@ -247,3 +247,78 @@ Vehicle VehicleModule::generateVehicle(int vehicleID)
 {
     return datasetGenerator.generateVehicle(vehicleID);
 }
+
+int VehicleModule::getLaneCount() const
+{
+    return laneCount;
+}
+
+int VehicleModule::getEmergencyVehicleCount() const
+{
+    return emergencyQueue.getSize();
+}
+
+int VehicleModule::getEventCount() const
+{
+    return eventQueue.getSize();
+}
+
+bool VehicleModule::hasEmergencyVehicles() const
+{
+    return !emergencyQueue.isEmpty();
+}
+
+bool VehicleModule::hasEvents() const
+{
+    return !eventQueue.isEmpty();
+}
+
+void VehicleModule::displayLane(int laneID) const
+{
+    LaneNode* node = findLaneNode(laneID);
+
+    if (node == nullptr)
+    {
+        cout << "Lane " << laneID << " was not found.\n";
+        return;
+    }
+
+    node->lane->getVehicleQueue().display();
+}
+
+void VehicleModule::displayEmergencyQueue() const
+{
+    emergencyQueue.display();
+}
+
+void VehicleModule::displayEvents() const
+{
+    eventQueue.display();
+}
+
+void VehicleModule::clearEvents()
+{
+    eventQueue.clear();
+}
+
+void VehicleModule::clearEmergencyQueue()
+{
+    emergencyQueue.clear();
+}
+
+void VehicleModule::clearLanes()
+{
+    while (lanes != nullptr)
+    {
+        LaneNode* temp = lanes;
+        lanes = lanes->next;
+        delete temp;
+    }
+
+    laneCount = 0;
+}
+
+VehicleModule::~VehicleModule()
+{
+    clearLanes();
+}

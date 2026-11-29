@@ -49,6 +49,23 @@ public:
     bool peekNextEvent(Event& earliestEvent) const;
 
     Vehicle generateVehicle(int vehicleID);
+
+    int getLaneCount() const;
+    int getEmergencyVehicleCount() const;
+    int getEventCount() const;
+
+    bool hasEmergencyVehicles() const;
+    bool hasEvents() const;
+
+    void displayLane(int laneID) const;
+    void displayEmergencyQueue() const;
+    void displayEvents() const;
+
+    void clearEvents();
+    void clearEmergencyQueue();
+    void clearLanes();
+
+    ~VehicleModule();
 };
 
 #endif
