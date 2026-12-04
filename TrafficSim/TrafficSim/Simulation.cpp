@@ -1,7 +1,9 @@
+
 #include "Simulation.h"
 
-#include <iostream>
+#include <algorithm>
 #include <iomanip>
+#include <iostream>
 
 using namespace std;
 
@@ -17,7 +19,9 @@ Simulation::Simulation()
     totalDelay(0.0),
     greenDuration(25),
     yellowDuration(5),
-    redDuration(30)
+    redDuration(30),
+    laneBusy(false),
+    signalChangeScheduled(false)
 {}
 
 bool Simulation::initialize(const string& filename)
@@ -25,29 +29,30 @@ bool Simulation::initialize(const string& filename)
     cout << "\n============ INITIALIZE SIMULATION ============\n";
 
     vehicles.clear();
-
     eventQueue.clear();
-
     vehicleQueue.clear();
-
     emergencyQueue.clear();
-
     congestionHeap.clear();
 
     currentTime = 0.0;
-
     processedArrivalEvents = 0;
-
     processedDepartureEvents = 0;
 
     totalWaitingTime = 0.0;
-
     totalDelay = 0.0;
 
-    bool loaded =
-        fileManager.loadVehiclesfromfile(filename, vehicles);
+    laneBusy = false;
+    signalChangeScheduled = false;
 
-    if (!loaded)
+    trafficSignal.setTiming(
+        redDuration,
+        yellowDuration,
+        greenDuration
+    );
+
+    trafficSignal.setState(SignalState::RED);
+
+    if (!fileManager.loadVehiclesfromfile(filename, vehicles))
     {
         cout << "Simulation initialization failed.\n";
         return false;
@@ -55,9 +60,27 @@ bool Simulation::initialize(const string& filename)
 
     scheduleArrivalEvents();
 
-    cout << "\nTotal Arrival Events Scheduled: "
-        << eventQueue.getSize()
-        << endl;
+    bool hasNormalVehicle = false;
+
+    for (const Vehicle& vehicle : vehicles)
+    {
+        if (!vehicle.isEmergency)
+        {
+            hasNormalVehicle = true;
+            break;
+        }
+    }
+
+    if (hasNormalVehicle)
+    {
+        scheduleFirstSignalChange();
+    }
+
+    cout << "\nTotal Vehicles Loaded: "
+        << vehicles.size() << endl;
+
+    cout << "Total Events Scheduled: "
+        << eventQueue.getSize() << endl;
 
     cout << "Simulation initialized successfully.\n";
 
@@ -68,349 +91,355 @@ void Simulation::scheduleArrivalEvents()
 {
     for (const Vehicle& vehicle : vehicles)
     {
-        Event newEvent{};
+        Event arrivalEvent{};
 
-        newEvent.eventTime = vehicle.arrivalTime;
+        arrivalEvent.eventTime = vehicle.arrivalTime;
+        arrivalEvent.vehicle = vehicle;
+        arrivalEvent.type = EventType::VEHICLE_ARRIVAL;
 
-        newEvent.vehicle = vehicle;
+        arrivalEvent.intersectionID = vehicle.source;
+        arrivalEvent.laneID = 1;
 
-        newEvent.type =
-            EventType::VEHICLE_ARRIVAL;
-
-        newEvent.intersectionID =
-            vehicle.source;
-
-        newEvent.laneID = 1;
-
-        eventQueue.insert(newEvent);
+        eventQueue.insert(arrivalEvent);
     }
+}
+
+void Simulation::scheduleFirstSignalChange()
+{
+    Event signalEvent{};
+
+    signalEvent.eventTime = redDuration;
+    signalEvent.type = EventType::SIGNAL_CHANGE;
+
+    signalEvent.intersectionID = -1;
+    signalEvent.laneID = 1;
+
+    eventQueue.insert(signalEvent);
+
+    signalChangeScheduled = true;
+}
+
+void Simulation::scheduleNextSignalChange()
+{
+    bool workRemains =
+        processedArrivalEvents < static_cast<int>(vehicles.size()) ||
+        !vehicleQueue.isEmpty();
+
+    if (!workRemains || signalChangeScheduled)
+    {
+        return;
+    }
+
+    int duration = redDuration;
+
+    SignalState state = trafficSignal.getState();
+
+    if (state == SignalState::GREEN)
+    {
+        duration = greenDuration;
+    }
+    else if (state == SignalState::YELLOW)
+    {
+        duration = yellowDuration;
+    }
+
+    Event signalEvent{};
+
+    signalEvent.eventTime = currentTime + duration;
+    signalEvent.type = EventType::SIGNAL_CHANGE;
+
+    signalEvent.intersectionID = -1;
+    signalEvent.laneID = 1;
+
+    eventQueue.insert(signalEvent);
+
+    signalChangeScheduled = true;
+}
+
+void Simulation::recordCongestion()
+{
+    int waitingVehicles =
+        vehicleQueue.getSize() + emergencyQueue.getSize();
+
+    congestionHeap.insert(waitingVehicles);
 }
 
 void Simulation::processArrivalEvent(const Event& event)
 {
-    cout << "\n--------------------------------\n";
+    const Vehicle& vehicle = event.vehicle;
 
-    cout << "Vehicle Arrival Event\n";
+    cout << "\n----------------------------------------\n";
+    cout << "VEHICLE ARRIVAL EVENT\n";
 
     cout << "Simulation Time: "
-        << currentTime
-        << " seconds\n";
+        << currentTime << " seconds\n";
 
     cout << "Vehicle ID: "
-        << event.vehicle.vehicleId
-        << endl;
+        << vehicle.vehicleId << endl;
 
     cout << "Number Plate: "
-        << event.vehicle.numberPlate
-        << endl;
+        << vehicle.numberPlate << endl;
 
     cout << "Vehicle Type: "
-        << event.vehicle.vehicleType
-        << endl;
+        << vehicle.vehicleType << endl;
 
     cout << "Emergency: "
-        << (event.vehicle.isEmergency ? "Yes" : "No")
-        << endl;
+        << (vehicle.isEmergency ? "Yes" : "No") << endl;
 
     cout << "Source Intersection: "
-        << event.vehicle.source
-        << endl;
+        << vehicle.source << endl;
 
     cout << "Destination Intersection: "
-        << event.vehicle.destination
-        << endl;
+        << vehicle.destination << endl;
 
     cout << "Arrival Time: "
-        << event.eventTime
-        << " seconds\n";
+        << vehicle.arrivalTime << " seconds\n";
 
-    if (event.vehicle.isEmergency)
+    if (vehicle.isEmergency)
     {
         emergencyQueue.enqueue(
-            event.vehicle,
-            event.vehicle.priority
+            vehicle,
+            vehicle.priority
         );
 
-        cout << "Emergency vehicle added to priority queue.\n";
+        cout << "Added to emergency priority queue.\n";
     }
     else
     {
-        Vehicle vehicle = event.vehicle;
+        Vehicle queuedVehicle = vehicle;
 
-        vehicleQueue.enqueue(vehicle);
+        vehicleQueue.enqueue(queuedVehicle);
 
-        int currentCongestion =
-            vehicleQueue.getSize();
-
-        congestionHeap.insert(
-            currentCongestion
-        );
-
-        cout << "Vehicle added to lane queue.\n";
-
-        cout << "Current Congestion: "
-            << currentCongestion
-            << " vehicles\n";
+        cout << "Added to normal lane queue.\n";
     }
 
     processedArrivalEvents++;
 
-    cout << "--------------------------------\n";
+    recordCongestion();
+
+    cout << "Normal Queue Size: "
+        << vehicleQueue.getSize() << endl;
+
+    cout << "Emergency Queue Size: "
+        << emergencyQueue.getSize() << endl;
+
+    cout << "----------------------------------------\n";
+
+    dispatchNextVehicle();
 }
 
-bool Simulation::canVehicleMove(const Vehicle& vehicle)
+void Simulation::processSignalChangeEvent()
 {
-    if (vehicle.isEmergency)
+    signalChangeScheduled = false;
+
+    bool workRemains =
+        processedArrivalEvents < static_cast<int>(vehicles.size()) ||
+        !vehicleQueue.isEmpty();
+
+    if (!workRemains)
     {
-        return true;
+        return;
     }
 
-    if (trafficSignal.getState() ==
-        SignalState::GREEN)
-    {
-        return true;
-    }
+    trafficSignal.changeSignal();
 
-    return false;
+    cout << "\n========== TRAFFIC SIGNAL CHANGE ==========\n";
+
+    trafficSignal.display();
+
+    dispatchNextVehicle();
+
+    scheduleNextSignalChange();
 }
 
-void Simulation::scheduleDepartureEvent(
-    const Vehicle& vehicle)
+void Simulation::dispatchNextVehicle()
+{
+    if (laneBusy)
+    {
+        return;
+    }
+
+    Vehicle nextVehicle{};
+
+    int priority = 0;
+
+    bool vehicleFound = false;
+
+    // Emergency vehicles get priority.
+    if (emergencyQueue.dequeue(nextVehicle, priority))
+    {
+        vehicleFound = true;
+
+        cout << "\nEmergency priority selected: "
+            << nextVehicle.numberPlate
+            << " (Priority " << priority << ")\n";
+    }
+
+    // Normal vehicles move only when the signal is GREEN.
+    else if (trafficSignal.getState() == SignalState::GREEN)
+    {
+        if (vehicleQueue.dequeue(nextVehicle))
+        {
+            vehicleFound = true;
+
+            cout << "\nNormal vehicle selected from lane queue: "
+                << nextVehicle.numberPlate << endl;
+        }
+    }
+
+    if (vehicleFound)
+    {
+        recordCongestion();
+
+        scheduleDepartureEvent(nextVehicle);
+    }
+}
+
+void Simulation::scheduleDepartureEvent(const Vehicle& vehicle)
 {
     Event departureEvent{};
 
-    departureEvent.eventTime =
-        currentTime + 1.0;
+    departureEvent.eventTime = currentTime + 1.0;
 
-    departureEvent.vehicle =
-        vehicle;
+    departureEvent.vehicle = vehicle;
 
-    departureEvent.type =
-        EventType::VEHICLE_DEPARTURE;
+    departureEvent.type = EventType::VEHICLE_DEPARTURE;
 
-    departureEvent.intersectionID =
-        vehicle.source;
-
+    departureEvent.intersectionID = vehicle.source;
     departureEvent.laneID = 1;
 
-    eventQueue.insert(
-        departureEvent
-    );
+    eventQueue.insert(departureEvent);
+
+    laneBusy = true;
+
+    cout << "Departure scheduled for "
+        << vehicle.numberPlate
+        << " at "
+        << departureEvent.eventTime
+        << " seconds.\n";
 }
 
-void Simulation::processDepartureEvent(
-    const Event& event)
+void Simulation::processDepartureEvent(const Event& event)
 {
-    Vehicle vehicle =
-        event.vehicle;
+    laneBusy = false;
 
+    Vehicle completedVehicle = event.vehicle;
+
+    // One second is reserved for vehicle movement.
     double waitingTime =
-        currentTime - vehicle.arrivalTime;
+        (currentTime - 1.0) - completedVehicle.arrivalTime;
 
-    if (waitingTime < 0)
-    {
-        waitingTime = 0;
-    }
+    waitingTime = max(0.0, waitingTime);
 
-    vehicle.waitingTime =
-        waitingTime;
+    completedVehicle.waitingTime = waitingTime;
 
-    totalWaitingTime +=
-        waitingTime;
-
-    totalDelay +=
-        waitingTime;
+    totalWaitingTime += waitingTime;
+    totalDelay += waitingTime;
 
     processedDepartureEvents++;
 
-    cout << "\nVehicle Movement\n";
+    cout << "\n========== VEHICLE DEPARTURE ==========\n";
 
-    cout << "Vehicle ID: "
-        << vehicle.vehicleId
-        << endl;
+    cout << "Vehicle: "
+        << completedVehicle.numberPlate << endl;
 
-    cout << "Vehicle moved from Intersection "
-        << vehicle.source
-        << " to Intersection "
-        << vehicle.destination
-        << endl;
+    cout << "Route: Intersection "
+        << completedVehicle.source
+        << " -> Intersection "
+        << completedVehicle.destination << endl;
 
     cout << "Waiting Time: "
-        << waitingTime
-        << " seconds"
-        << endl;
-}
+        << waitingTime << " seconds\n";
 
-void Simulation::updateWaitingTimes()
-{
-    cout << "\nCurrent Queue Size: "
-        << vehicleQueue.getSize()
-        << endl;
+    cout << "Vehicle successfully passed the intersection.\n";
+
+    dispatchNextVehicle();
 }
 
 void Simulation::run()
 {
-    cout << "\n=========== STARTING FIXED-TIME SIMULATION ===========\n";
+    cout << "\n=========== STARTING TRAFFIC SIMULATION ===========\n";
 
     Event currentEvent{};
 
     while (eventQueue.extractMin(currentEvent))
     {
-        currentTime =
-            currentEvent.eventTime;
+        currentTime = currentEvent.eventTime;
 
-        if (currentEvent.type ==
-            EventType::VEHICLE_ARRIVAL)
+        switch (currentEvent.type)
         {
-            processArrivalEvent(
-                currentEvent
-            );
+        case EventType::VEHICLE_ARRIVAL:
 
-            if (currentEvent.vehicle.isEmergency)
-            {
-                Vehicle emergencyVehicle;
+            processArrivalEvent(currentEvent);
+            break;
 
-                int priority;
+        case EventType::SIGNAL_CHANGE:
 
-                if (emergencyQueue.dequeue(
-                    emergencyVehicle,
-                    priority))
-                {
-                    scheduleDepartureEvent(
-                        emergencyVehicle
-                    );
-                }
-            }
-            else
-            {
-                Vehicle frontVehicle;
+            processSignalChangeEvent();
+            break;
 
-                if (!vehicleQueue.isEmpty())
-                {
-                    if (vehicleQueue.peek(
-                        frontVehicle))
-                    {
-                        if (canVehicleMove(
-                            frontVehicle))
-                        {
-                            vehicleQueue.dequeue(
-                                frontVehicle
-                            );
+        case EventType::VEHICLE_DEPARTURE:
 
-                            int currentCongestion =
-                                vehicleQueue.getSize();
-
-                            congestionHeap.insert(
-                                currentCongestion
-                            );
-
-                            scheduleDepartureEvent(
-                                frontVehicle
-                            );
-                        }
-                    }
-                }
-            }
-        }
-        else if (
-            currentEvent.type ==
-            EventType::VEHICLE_DEPARTURE)
-        {
-            processDepartureEvent(
-                currentEvent
-            );
-
-            Vehicle nextVehicle;
-
-            if (!vehicleQueue.isEmpty())
-            {
-                if (vehicleQueue.peek(
-                    nextVehicle))
-                {
-                    if (canVehicleMove(
-                        nextVehicle))
-                    {
-                        vehicleQueue.dequeue(
-                            nextVehicle
-                        );
-
-                        int currentCongestion =
-                            vehicleQueue.getSize();
-
-                        congestionHeap.insert(
-                            currentCongestion
-                        );
-
-                        scheduleDepartureEvent(
-                            nextVehicle
-                        );
-                    }
-                }
-            }
+            processDepartureEvent(currentEvent);
+            break;
         }
     }
 
     cout << "\n================ SIMULATION COMPLETED ================\n";
 
     displaySummary();
+
+    int maximumCongestion = congestionHeap.isEmpty()
+        ? 0
+        : congestionHeap.getMax();
+
+    fileManager.saveResultsToFile(
+        "simulation_results.csv",
+        getAverageWaitingTime(),
+        getAverageDelay(),
+        processedDepartureEvents,
+        maximumCongestion
+    );
 }
 
 void Simulation::displaySummary()
 {
-    cout << "\n========== SIMULATION SUMMARY ==========\n";
+    int maximumCongestion = congestionHeap.isEmpty()
+        ? 0
+        : congestionHeap.getMax();
 
-    cout << fixed
-        << setprecision(2);
+    cout << "\n============== SIMULATION SUMMARY ==============\n";
+
+    cout << fixed << setprecision(2);
 
     cout << "Total Vehicles Loaded: "
-        << vehicles.size()
-        << endl;
+        << vehicles.size() << endl;
 
     cout << "Arrival Events Processed: "
-        << processedArrivalEvents
-        << endl;
+        << processedArrivalEvents << endl;
 
-    cout << "Departure Events Processed: "
-        << processedDepartureEvents
-        << endl;
+    cout << "Vehicles Successfully Passed: "
+        << processedDepartureEvents << endl;
+
+    cout << "Vehicles Still in Normal Queue: "
+        << vehicleQueue.getSize() << endl;
+
+    cout << "Emergency Vehicles Still Waiting: "
+        << emergencyQueue.getSize() << endl;
 
     cout << "Average Waiting Time: "
-        << getAverageWaitingTime()
-        << " seconds"
-        << endl;
+        << getAverageWaitingTime() << " seconds\n";
 
     cout << "Average Delay: "
-        << getAverageDelay()
-        << " seconds"
-        << endl;
-
-    cout << "Final Simulation Time: "
-        << currentTime
-        << " seconds"
-        << endl;
-
-    cout << "Vehicles Remaining in Queue: "
-        << vehicleQueue.getSize()
-        << endl;
-
-    cout << "Emergency Vehicles Remaining: "
-        << emergencyQueue.getSize()
-        << endl;
-
-    int maximumCongestion = 0;
-
-    if (!congestionHeap.isEmpty())
-    {
-        maximumCongestion =
-            congestionHeap.getMax();
-    }
+        << getAverageDelay() << " seconds\n";
 
     cout << "Maximum Congestion: "
-        << maximumCongestion
-        << " vehicles"
-        << endl;
+        << maximumCongestion << " vehicles\n";
 
-    cout << "=========================================\n";
+    cout << "Final Simulation Time: "
+        << currentTime << " seconds\n";
+
+    cout << "=================================================\n";
 }
 
 double Simulation::getAverageWaitingTime() const
@@ -420,8 +449,7 @@ double Simulation::getAverageWaitingTime() const
         return 0.0;
     }
 
-    return totalWaitingTime /
-        processedDepartureEvents;
+    return totalWaitingTime / processedDepartureEvents;
 }
 
 double Simulation::getAverageDelay() const
@@ -431,8 +459,7 @@ double Simulation::getAverageDelay() const
         return 0.0;
     }
 
-    return totalDelay /
-        processedDepartureEvents;
+    return totalDelay / processedDepartureEvents;
 }
 
 int Simulation::getProcessedVehicles() const

@@ -318,7 +318,3 @@ void VehicleModule::clearLanes()
     laneCount = 0;
 }
 
-VehicleModule::~VehicleModule()
-{
-    clearLanes();
-}

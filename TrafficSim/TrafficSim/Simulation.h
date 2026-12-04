@@ -1,3 +1,4 @@
+
 #ifndef SIMULATION_H
 #define SIMULATION_H
 
@@ -16,17 +17,13 @@ class Simulation
 {
 private:
     FileManager fileManager;
-
     MinHeap eventQueue;
-
     MaxHeap congestionHeap;
 
     std::vector<Vehicle> vehicles;
 
     LaneQueue vehicleQueue;
-
     PriorityQueue emergencyQueue;
-
     TrafficSignal trafficSignal;
 
     double currentTime;
@@ -41,31 +38,30 @@ private:
     int yellowDuration;
     int redDuration;
 
+    bool laneBusy;
+    bool signalChangeScheduled;
+
     void scheduleArrivalEvents();
+    void scheduleFirstSignalChange();
+    void scheduleNextSignalChange();
 
     void processArrivalEvent(const Event& event);
-
+    void processSignalChangeEvent();
     void processDepartureEvent(const Event& event);
 
     void scheduleDepartureEvent(const Vehicle& vehicle);
-
-    bool canVehicleMove(const Vehicle& vehicle);
-
-    void updateWaitingTimes();
+    void dispatchNextVehicle();
+    void recordCongestion();
 
 public:
     Simulation();
 
     bool initialize(const std::string& filename);
-
     void run();
-
     void displaySummary();
 
     double getAverageWaitingTime() const;
-
     double getAverageDelay() const;
-
     int getProcessedVehicles() const;
 };
 

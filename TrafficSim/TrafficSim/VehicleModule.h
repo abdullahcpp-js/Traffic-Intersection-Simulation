@@ -64,8 +64,6 @@ public:
     void clearEvents();
     void clearEmergencyQueue();
     void clearLanes();
-
-    ~VehicleModule();
 };
 
 #endif
