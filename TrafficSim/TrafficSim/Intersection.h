@@ -18,6 +18,8 @@ private:
 public:
     Intersection(int id, int maxLanes);
 
+    int getID();
+
     void addLane(int laneID);
 
     LaneQueue* getLane(int laneID);

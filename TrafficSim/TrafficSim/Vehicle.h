@@ -7,18 +7,18 @@ using namespace std;
 
 struct Vehicle
 {
-    int vehicleId;
-    string numberPlate;
-    string vehicleType;
+    int vehicleId = 0;
+    string numberPlate = "";
+    string vehicleType = "";
 
-    bool isEmergency;
-    int priority;
+    bool isEmergency = false;
+    int priority = 1;
 
-    int source;
-    int destination;
+    int source = 0;
+    int destination = 0;
 
-    double arrivalTime;
-    double waitingTime;
+    double arrivalTime = 0.0;
+    double waitingTime = 0.0;
 };
 
 #endif

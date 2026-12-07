@@ -19,7 +19,10 @@ Intersection::Intersection(int id, int maxLanes)
         lanes[i] = nullptr;
     }
 }
-
+int Intersection::getID()
+{
+    return intersectionID;
+}
 void Intersection::addLane(int laneID)
 {
     if (laneCount >= capacity)

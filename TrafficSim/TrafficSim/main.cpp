@@ -11,6 +11,7 @@
 #include <vector>
 #include "Simulation.h"
 #include "HashTable.h"
+#include "NetworkModule.h"
 using namespace std;
 
 Vehicle createVehicle(int id,string plate,string type,bool emergency,int source,int destination,double arrivalTime)
@@ -416,6 +417,59 @@ void demonstrateHashTable()
 
     vehicleTable.display();
 }
+
+
+void demonstrateNetworkModule()
+{
+    cout << "\n========== NETWORK MODULE DEMONSTRATION ==========\n";
+
+    NetworkModule network(5, 10);
+
+    network.addIntersection(1, 3);
+    network.addIntersection(2, 3);
+    network.addIntersection(3, 3);
+
+    network.addLane(1, 1);
+    network.addLane(1, 2);
+    network.addLane(2, 1);
+
+    network.addRoad(1, 2, 2.5);
+    network.addRoad(2, 3, 3.0);
+    network.addRoad(1, 3, 5.0);
+
+    Vehicle car = createVehicle(
+        50, "CAR-501", "Car", false, 1, 2, 1.0);
+
+    Vehicle ambulance = createVehicle(
+        51, "AMB-502", "Ambulance", true, 1, 3, 2.0);
+
+    network.addVehicleToLane(1, 1, car);
+    network.addVehicleToLane(1, 2, ambulance);
+
+    network.registerVehicle(car);
+    network.registerVehicle(ambulance);
+
+    network.displayNetwork();
+
+    cout << "\nChecking route from 1 to 3:\n";
+
+    if (network.checkRoute(1, 3))
+        cout << "Route exists.\n";
+    else
+        cout << "No route found.\n";
+
+    Vehicle found;
+
+    cout << "\nSearching for AMB-502:\n";
+
+    if (network.searchVehicle("AMB-502", found))
+        cout << "Vehicle found: " << found.numberPlate << endl;
+    else
+        cout << "Vehicle not found.\n";
+
+    network.displayVehicleTable();
+}
+
 int main()
 {
     cout << "============================================\n";
@@ -435,6 +489,7 @@ int main()
     demonstrateGraph();
 	demonstrateSimulationEngine();
     demonstrateHashTable();
+    demonstrateNetworkModule();
     return 0;
 }
 
