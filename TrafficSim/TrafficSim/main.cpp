@@ -279,33 +279,40 @@ void demonstrateMaxHeapEdgeCases()
     cout << "\nHeap testing completed!\n";
 }
 
+
 void demonstrateFileManager()
 {
     cout << "\n========== FILE MANAGER DEMONSTRATION ==========\n";
 
     FileManager manager;
-    vector<Vehicle> vehicles;
+
+    Vehicle* vehicles = nullptr;
+    int vehicleCount = 0;
 
     bool success = manager.loadVehiclesfromfile(
         "Dataset/vehicle.csv",
-        vehicles
+        vehicles,
+        vehicleCount
     );
 
     if (success)
     {
         cout << "\nLoaded Vehicle Records:\n";
 
-        for (const Vehicle& v : vehicles)
+        for (int i = 0; i < vehicleCount; i++)
         {
-            cout << "\nVehicle ID: " << v.vehicleId;
-            cout << "\nNumber Plate: " << v.numberPlate;
-            cout << "\nVehicle Type: " << v.vehicleType;
+            cout << "\nVehicle ID: " << vehicles[i].vehicleId;
+            cout << "\nNumber Plate: " << vehicles[i].numberPlate;
+            cout << "\nVehicle Type: " << vehicles[i].vehicleType;
+
             cout << "\nEmergency: "
-                << (v.isEmergency ? "Yes" : "No");
-            cout << "\nSource: " << v.source;
-            cout << "\nDestination: " << v.destination;
-            cout << "\nArrival Time: " << v.arrivalTime;
-            cout << "\nWaiting Time: " << v.waitingTime;
+                << (vehicles[i].isEmergency ? "Yes" : "No");
+
+            cout << "\nSource: " << vehicles[i].source;
+            cout << "\nDestination: " << vehicles[i].destination;
+            cout << "\nArrival Time: " << vehicles[i].arrivalTime;
+            cout << "\nWaiting Time: " << vehicles[i].waitingTime;
+
             cout << "\n-----------------------------\n";
         }
     }
@@ -313,7 +320,11 @@ void demonstrateFileManager()
     {
         cout << "Unable to load vehicle dataset!" << endl;
     }
+
+    delete[] vehicles;
+    vehicles = nullptr;
 }
+
 
 void demonstrateIntersection()
 {
@@ -368,18 +379,48 @@ void demonstrateGraph()
     else
         cout << "No route found.\n";
 }
-void demonstrateSimulationEngine() {
-	cout << "\n===================Simulation Engine Demonstration====================\n";
-	Simulation simulation;
-	if (simulation.initialize("dataset/vehicle.csv")) {
-		simulation.run();
-	}
 
+void demonstrateSimulationEngine()
+{
+    cout << "\n========== SIMULATION ENGINE DEMONSTRATION ==========\n";
+
+    
+    NetworkModule network(5, 100);
+
+    
+    network.addIntersection(1, 4);
+    network.addIntersection(2, 4);
+    network.addIntersection(3, 4);
+    network.addIntersection(4, 4);
+
+    network.addRoad(1, 2, 2.5);
+    network.addRoad(1, 3, 4.0);
+    network.addRoad(1, 4, 5.0);
+
+    network.addRoad(2, 1, 2.5);
+    network.addRoad(2, 3, 1.5);
+    network.addRoad(2, 4, 3.0);
+
+    network.addRoad(3, 1, 4.0);
+    network.addRoad(3, 2, 1.5);
+    network.addRoad(3, 4, 3.0);
+
+    network.addRoad(4, 1, 5.0);
+    network.addRoad(4, 2, 3.0);
+    network.addRoad(4, 3, 3.0);
+
+ 
+    Simulation simulation(network);
+
+ 
+    if (simulation.initialize("Dataset/vehicle.csv"))
+    {
+      
+        simulation.run();
+    }
     else
-
     {
         cout << "Unable to start simulation!\n";
-
     }
 }
 

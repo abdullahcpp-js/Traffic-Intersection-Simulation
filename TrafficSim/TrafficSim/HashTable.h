@@ -33,7 +33,7 @@ public:
     bool remove(const string& plate);
 
     void display();
-
+    void clear();
     ~HashTable();
 };
 

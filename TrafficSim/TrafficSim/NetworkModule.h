@@ -41,7 +41,7 @@ public:
     void displayNetwork();
 
     void displayVehicleTable();
-
+    void clearVehicles();
     ~NetworkModule();
 };
 

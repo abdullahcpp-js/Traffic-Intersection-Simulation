@@ -128,6 +128,28 @@ void HashTable::display()
     }
 }
 
+void HashTable::clear()
+{
+    for (int i = 0; i < capacity; i++)
+    {
+        HashNode* current = table[i];
+
+        while (current != nullptr)
+        {
+            HashNode* temp = current;
+
+            current = current->next;
+
+            delete temp;
+        }
+
+        table[i] = nullptr;
+    }
+
+    cout << "Hash Table cleared successfully.\n";
+}
+
+
 HashTable::~HashTable()
 {
     for (int i = 0; i < capacity; i++)

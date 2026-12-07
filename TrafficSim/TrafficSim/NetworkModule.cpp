@@ -142,6 +142,10 @@ void NetworkModule::displayVehicleTable()
 {
     vehicleTable.display();
 }
+void NetworkModule::clearVehicles()
+{
+    vehicleTable.clear();
+}
 
 NetworkModule::~NetworkModule()
 {
