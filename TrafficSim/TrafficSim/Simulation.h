@@ -1,29 +1,27 @@
-
 #ifndef SIMULATION_H
 #define SIMULATION_H
 
 #include <string>
-#include <vector>
 
-#include "Filemanager.h"
-#include "MinHeap.h"
-#include "Event.h"
+#include "FileManager.h"
+#include "VehicleModule.h"
+#include "NetworkModule.h"
 #include "MaxHeap.h"
-#include "LaneQueue.h"
-#include "PriorityQueue.h"
 #include "TrafficSignal.h"
 
 class Simulation
 {
 private:
     FileManager fileManager;
-    MinHeap eventQueue;
+
+    NetworkModule& networkModule;
+    VehicleModule vehicleModule;
+
     MaxHeap congestionHeap;
 
-    std::vector<Vehicle> vehicles;
+    Vehicle* vehicles;
+    int vehicleCount;
 
-    LaneQueue vehicleQueue;
-    PriorityQueue emergencyQueue;
     TrafficSignal trafficSignal;
 
     double currentTime;
@@ -41,6 +39,12 @@ private:
     bool laneBusy;
     bool signalChangeScheduled;
 
+    SignalMode signalMode;
+
+    int getLaneIDForRoute(int source, int destination) const;
+    int getNormalQueueCount() const;
+    void setupVehicleLanes();
+
     void scheduleArrivalEvents();
     void scheduleFirstSignalChange();
     void scheduleNextSignalChange();
@@ -52,12 +56,18 @@ private:
     void scheduleDepartureEvent(const Vehicle& vehicle);
     void dispatchNextVehicle();
     void recordCongestion();
+    void updateAdaptiveGreenTime();
 
 public:
-    Simulation();
+    Simulation(NetworkModule& network);
+    ~Simulation();
 
-    bool initialize(const std::string& filename);
-    void run();
+    bool initialize(
+        const std::string& filename,
+        SignalMode mode = SignalMode::FIXED
+    );
+
+    void run(const std::string& resultsFilename = "simulation_results.csv");
     void displaySummary();
 
     double getAverageWaitingTime() const;

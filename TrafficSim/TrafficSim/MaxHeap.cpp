@@ -1,11 +1,13 @@
 #include <iostream>
-#include <utility>
 #include "MaxHeap.h"
 
 using namespace std;
 
 MaxHeap::MaxHeap(int capacity)
 {
+    if (capacity < 1)
+        capacity = 10;
+
     this->capcity = capacity;
     this->size = 0;
     Heap = new int[capacity];
@@ -57,7 +59,9 @@ void MaxHeap::Heapifyup(int index)
 
         if (Heap[index] > Heap[parent])
         {
-            swap(Heap[index], Heap[parent]);
+            int temp = Heap[index];
+            Heap[index] = Heap[parent];
+            Heap[parent] = temp;
             index = parent;
         }
         else
@@ -103,7 +107,9 @@ void MaxHeap::Heapifydown(int index)
 
     if (largest != index)
     {
-        swap(Heap[index], Heap[largest]);
+        int temp = Heap[index];
+        Heap[index] = Heap[largest];
+        Heap[largest] = temp;
         Heapifydown(largest);
     }
 }

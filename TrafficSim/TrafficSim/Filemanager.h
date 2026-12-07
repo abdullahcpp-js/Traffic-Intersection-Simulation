@@ -2,7 +2,6 @@
 #define FILEMANAGER_H
 
 #include <string>
-#include <vector>
 #include "Vehicle.h"
 
 class FileManager
@@ -10,12 +9,16 @@ class FileManager
 public:
     bool loadVehiclesfromfile(
         const std::string& filename,
-        std::vector<Vehicle>& vehicles
+        Vehicle*& vehicles,
+        int& vehicleCount
     );
+
     bool saveVehiclesToFile(
         const std::string& filename,
-        const std::vector<Vehicle>& vehicles
+        const Vehicle* vehicles,
+        int vehicleCount
     );
+
     bool saveResultsToFile(
         const std::string& filename,
         double averageWaitingTime,

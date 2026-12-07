@@ -1,164 +1,155 @@
+#include "FileManager.h"
 #include <iostream>
 #include <fstream>
-#include <sstream>
-#include <filesystem>
-#include <vector>
-#include <stdexcept>
-
-#include "Filemanager.h"
+#include <cstdlib>
 
 using namespace std;
+
 bool FileManager::loadVehiclesfromfile(
     const string& filename,
-    vector<Vehicle>& vehicles)
+    Vehicle*& vehicles,
+    int& vehicleCount)
 {
-    cout << "Current Working Directory: "
-        << filesystem::current_path() << endl;
-
-    cout << "File Exists: "
-        << filesystem::exists(filename) << endl;
+    vehicles = nullptr;
+    vehicleCount = 0;
 
     ifstream file(filename);
 
     if (!file.is_open())
     {
-        cout << "Failed to open file: "
-            << filename << endl;
-
+        cout << "Unable to open file: " << filename << endl;
         return false;
     }
 
+    int capacity = 0;
     string line;
-    getline(file, line);
 
-    int validRecords = 0;
-    int invalidRecords = 0;
-    int rowNumber = 1;
+    getline(file, line);
 
     while (getline(file, line))
     {
-        rowNumber++;
+        if (line.empty())
+            continue;
 
-        istringstream ss(line);
-        string field;
-        vector<string> data;
+        string fields[8];
+        int fieldCount = 0;
+        size_t start = 0;
+        bool validRow = true;
 
-        while (getline(ss, field, ','))
+        for (int i = 0; i < 7; i++)
         {
-            data.push_back(field);
+            size_t comma = line.find(',', start);
+
+            if (comma == string::npos)
+            {
+                validRow = false;
+                break;
+            }
+
+            fields[i] = line.substr(start, comma - start);
+            start = comma + 1;
+            fieldCount++;
         }
-        if (data.size() != 8)
-        {
-            cout << "Invalid row " << rowNumber
-                << ": Incorrect number of columns!"
-                << endl;
 
-            invalidRecords++;
+        if (validRow && fieldCount == 7)
+        {
+            if (line.find(',', start) != string::npos)
+                validRow = false;
+            else
+                fields[7] = line.substr(start);
+        }
+
+        if (!validRow)
+        {
+            cout << "Skipping an invalid CSV row.\n";
             continue;
         }
 
-        if (data[3] != "0" && data[3] != "1")
+        if (fields[3] != "0" && fields[3] != "1")
         {
-            cout << "Invalid row " << rowNumber
-                << ": Emergency status must be 0 or 1!"
-                << endl;
-
-            invalidRecords++;
+            cout << "Skipping row: emergency value must be 0 or 1.\n";
             continue;
         }
 
-        try
+        Vehicle vehicle{};
+
+        vehicle.vehicleId = atoi(fields[0].c_str());
+        vehicle.numberPlate = fields[1];
+        vehicle.vehicleType = fields[2];
+        vehicle.isEmergency = (fields[3] == "1");
+        vehicle.priority = vehicle.isEmergency ? 3 : 1;
+        vehicle.source = atoi(fields[4].c_str());
+        vehicle.destination = atoi(fields[5].c_str());
+        vehicle.arrivalTime = atof(fields[6].c_str());
+        vehicle.waitingTime = atof(fields[7].c_str());
+
+        if (vehicle.vehicleId <= 0 ||
+            vehicle.numberPlate.empty() ||
+            vehicle.source <= 0 ||
+            vehicle.destination <= 0 ||
+            vehicle.source == vehicle.destination ||
+            vehicle.arrivalTime < 0)
         {
-            Vehicle v{};
-
-            v.vehicleId = stoi(data[0]);
-            v.numberPlate = data[1];
-            v.vehicleType = data[2];
-
-            v.isEmergency = (data[3] == "1");
-            v.priority = v.isEmergency ? 3 : 1;
-
-            v.source = stoi(data[4]);
-            v.destination = stoi(data[5]);
-
-            v.arrivalTime = stod(data[6]);
-            v.waitingTime = stod(data[7]);
-
-            vehicles.push_back(v);
-
-            validRecords++;
-        }
-        catch (const exception& e)
-        {
-            cout << "Invalid row " << rowNumber
-                << ": Incorrect numeric value!"
-                << endl;
-
-            invalidRecords++;
+            cout << "Skipping row: invalid vehicle data.\n";
             continue;
         }
+
+        if (vehicleCount == capacity)
+        {
+            int newCapacity = (capacity == 0) ? 10 : capacity * 2;
+            Vehicle* newVehicles = new Vehicle[newCapacity];
+
+            for (int i = 0; i < vehicleCount; i++)
+                newVehicles[i] = vehicles[i];
+
+            delete[] vehicles;
+            vehicles = newVehicles;
+            capacity = newCapacity;
+        }
+
+        vehicles[vehicleCount] = vehicle;
+        vehicleCount++;
     }
 
     file.close();
 
-    cout << "\n========== CSV VALIDATION SUMMARY =========="
-        << endl;
+    cout << "\nCSV loading completed.\n";
+    cout << "Valid vehicles loaded: " << vehicleCount << endl;
 
-    cout << "Valid Records: "
-        << validRecords << endl;
-
-    cout << "Invalid Records: "
-        << invalidRecords << endl;
-
-    cout << "Total Vehicles Loaded: "
-        << vehicles.size() << endl;
-
-    return true;
+    return vehicleCount > 0;
 }
 
 bool FileManager::saveVehiclesToFile(
     const string& filename,
-    const vector<Vehicle>& vehicles)
+    const Vehicle* vehicles,
+    int vehicleCount)
 {
     ofstream file(filename);
 
     if (!file.is_open())
     {
-        cout << "Failed to create file: "
-            << filename << endl;
-
+        cout << "Unable to create file: " << filename << endl;
         return false;
     }
-    file << "vehicleId,"
-        << "numberPlate,"
-        << "vehicleType,"
-        << "isEmergency,"
-        << "source,"
-        << "destination,"
-        << "arrivalTime,"
-        << "waitingTime"
-        << "\n";
 
-    for (const Vehicle& v : vehicles)
+    file << "vehicleId,numberPlate,vehicleType,isEmergency,source,destination,arrivalTime,waitingTime\n";
+
+    for (int i = 0; i < vehicleCount; i++)
     {
-        file << v.vehicleId << ","
-            << v.numberPlate << ","
-            << v.vehicleType << ","
-            << (v.isEmergency ? 1 : 0) << ","
-            << v.source << ","
-            << v.destination << ","
-            << v.arrivalTime << ","
-            << v.waitingTime
-            << "\n";
+        file << vehicles[i].vehicleId << ","
+            << vehicles[i].numberPlate << ","
+            << vehicles[i].vehicleType << ","
+            << (vehicles[i].isEmergency ? 1 : 0) << ","
+            << vehicles[i].source << ","
+            << vehicles[i].destination << ","
+            << vehicles[i].arrivalTime << ","
+            << vehicles[i].waitingTime << "\n";
     }
 
     file.close();
 
-    cout << "\nVehicle data successfully saved to: "
+    cout << vehicleCount << " vehicle records saved to "
         << filename << endl;
-
-    cout << "Total Vehicles Saved: "
-        << vehicles.size() << endl;
 
     return true;
 }
@@ -174,27 +165,18 @@ bool FileManager::saveResultsToFile(
 
     if (!file.is_open())
     {
-        cout << "Failed to create results file: "
-            << filename << endl;
-
+        cout << "Unable to create results file: " << filename << endl;
         return false;
     }
 
-    file << "Total Vehicles,"
-        << "Average Waiting Time,"
-        << "Average Delay,"
-        << "Maximum Congestion"
-        << "\n";
+    file << "Total Vehicles,Average Waiting Time,Average Delay,Maximum Congestion\n";
     file << totalVehicles << ","
         << averageWaitingTime << ","
         << averageDelay << ","
-        << maximumCongestion
-        << "\n";
+        << maximumCongestion << "\n";
 
     file.close();
 
-    cout << "\nSimulation results successfully saved to: "
-        << filename << endl;
-
+    cout << "Results saved to " << filename << endl;
     return true;
 }
