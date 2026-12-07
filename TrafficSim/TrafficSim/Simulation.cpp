@@ -261,6 +261,11 @@ void Simulation::updateAdaptiveGreenTime()
         greenDuration = 60;
 
     trafficSignal.setTiming(redDuration, yellowDuration, greenDuration);
+
+    cout << "\n[ADAPTIVE SIGNAL UPDATE]\n";
+    cout << "Waiting Normal Vehicles: " << waitingCount << endl;
+    cout << "New Green Duration: " << greenDuration
+        << " seconds\n";
 }
 
 void Simulation::processSignalChangeEvent()

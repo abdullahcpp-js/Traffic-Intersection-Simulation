@@ -413,7 +413,7 @@ void demonstrateSimulationEngine()
     Simulation simulation(network);
 
  
-    if (simulation.initialize("Dataset/vehicle.csv"))
+    if (simulation.initialize("dataset/vehicle.csv", SignalMode::ADAPTIVE))
     {
       
         simulation.run();
