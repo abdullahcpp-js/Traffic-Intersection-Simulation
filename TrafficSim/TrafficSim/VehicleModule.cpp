@@ -29,7 +29,8 @@ VehicleModule::VehicleModule()
     emergencyQueue(),
     eventQueue(),
     datasetGenerator()
-{}
+{
+}
 VehicleModule::~VehicleModule()
 {
     LaneNode* current = lanes;
@@ -75,7 +76,7 @@ bool VehicleModule::addLane(
         return false;
     }
 
-    
+
     if (getLaneByRoute(
         sourceIntersection,
         destinationIntersection) != nullptr)
@@ -89,7 +90,7 @@ bool VehicleModule::addLane(
         destinationIntersection
     );
 
-    
+
     if (lanes == nullptr)
     {
         lanes = newNode;
@@ -98,7 +99,7 @@ bool VehicleModule::addLane(
     {
         LaneNode* current = lanes;
 
-      
+
         while (current->next != nullptr)
         {
             current = current->next;
@@ -172,7 +173,7 @@ bool VehicleModule::enqueueVehicle(
         return false;
     }
 
-    
+
     if (
         laneNode->lane->getSourceIntersection() != vehicle.source ||
         laneNode->lane->getDestinationIntersection() != vehicle.destination
@@ -180,14 +181,16 @@ bool VehicleModule::enqueueVehicle(
     {
         return false;
     }
-    Vehicle vehicleCopy = vehicle;
-
-    laneNode->lane->getVehicleQueue().enqueue(vehicleCopy);
-
-    
     if (vehicle.isEmergency)
     {
+        // Emergency vehicles are kept only in the priority queue.
         emergencyQueue.enqueue(vehicle, vehicle.priority);
+    }
+    else
+    {
+        // Normal vehicles are kept in their lane's FIFO queue.
+        Vehicle vehicleCopy = vehicle;
+        laneNode->lane->getVehicleQueue().enqueue(vehicleCopy);
     }
 
     return true;
@@ -317,4 +320,3 @@ void VehicleModule::clearLanes()
 
     laneCount = 0;
 }
-

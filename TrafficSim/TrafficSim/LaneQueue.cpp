@@ -9,9 +9,9 @@ Node::Node(Vehicle& v)
     next = nullptr;
 }
 
-LaneQueue::LaneQueue(int id):front(nullptr),rear(nullptr),laneID(id),size(0){}
+LaneQueue::LaneQueue(int id) :front(nullptr), rear(nullptr), size(0), laneID(id) {}
 
-bool LaneQueue::isEmpty() 
+bool LaneQueue::isEmpty() const
 {
     return front == nullptr;
 }
@@ -59,7 +59,7 @@ bool LaneQueue::dequeue(Vehicle& removedVehicle)
     return true;
 }
 
-bool LaneQueue::peek(Vehicle& frontVehicle)
+bool LaneQueue::peek(Vehicle& frontVehicle) const
 {
     if (isEmpty())
     {
@@ -73,17 +73,17 @@ bool LaneQueue::peek(Vehicle& frontVehicle)
 
 
 
-int LaneQueue::getSize() 
+int LaneQueue::getSize() const
 {
     return size;
 }
 
-int LaneQueue::getLaneID()
+int LaneQueue::getLaneID() const
 {
     return laneID;
 }
 
-void LaneQueue::display() 
+void LaneQueue::display() const
 {
     if (isEmpty())
     {

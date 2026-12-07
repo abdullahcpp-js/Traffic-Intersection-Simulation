@@ -17,15 +17,15 @@ public:
 	Node* rear;
 	int size;
 	int laneID;
-	LaneQueue(int id=0);
+	LaneQueue(int id = 0);
 	void enqueue(Vehicle& newVehicle);
 	bool dequeue(Vehicle& removedVehicle);
-	bool peek(Vehicle& frontVehicle);
-	bool isEmpty();
-	int getLaneID();
-	int getSize();
+	bool peek(Vehicle& frontVehicle) const;
+	bool isEmpty() const;
+	int getLaneID() const;
+	int getSize() const;
 	void clear();
-	void display();
+	void display() const;
 	~LaneQueue();
 };
 

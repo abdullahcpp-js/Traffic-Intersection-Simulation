@@ -180,9 +180,13 @@ void MinHeap::display() const
         {
             cout << "Vehicle Arrival\n";
         }
-        else
+        else if (heap[i].event.type == EventType::SIGNAL_CHANGE)
         {
             cout << "Signal Change\n";
+        }
+        else
+        {
+            cout << "Vehicle Departure\n";
         }
 
         cout << "Insertion Order: "
