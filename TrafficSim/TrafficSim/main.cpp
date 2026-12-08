@@ -124,6 +124,22 @@ void generateDataset()
     delete[] vehicles;
 }
 
+
+void displayVehicleDetails(const Vehicle& vehicle)
+{
+    cout << "\n---------------------------------------------\n";
+    cout << "Vehicle ID: " << vehicle.vehicleId << endl;
+    cout << "Number Plate: " << vehicle.numberPlate << endl;
+    cout << "Vehicle Type: " << vehicle.vehicleType << endl;
+    cout << "Emergency: " << (vehicle.isEmergency ? "Yes" : "No") << endl;
+    cout << "Priority: " << vehicle.priority << endl;
+    cout << "Source Intersection: " << vehicle.source << endl;
+    cout << "Destination Intersection: " << vehicle.destination << endl;
+    cout << "Arrival Time: " << vehicle.arrivalTime << endl;
+    cout << "Waiting Time: " << vehicle.waitingTime << endl;
+    cout << "---------------------------------------------\n";
+}
+
 bool loadDatasetIntoModules(
     VehicleModule& vehicleModule,
     NetworkModule& network)
@@ -150,6 +166,8 @@ bool loadDatasetIntoModules(
 
     int loadedCount = 0;
     int failedCount = 0;
+
+    cout << "\n========== LOADED VEHICLE DETAILS ==========\n";
 
     for (int i = 0; i < vehicleCount; i++)
     {
@@ -183,6 +201,7 @@ bool loadDatasetIntoModules(
         arrivalEvent.laneID = laneID;
 
         vehicleModule.insertEvent(arrivalEvent);
+        displayVehicleDetails(vehicle);
         loadedCount++;
     }
 
@@ -347,6 +366,19 @@ void displayMenu()
     cout << "====================================================\n";
 }
 
+void clearConsole()
+{
+    // Windows console (the project is developed in Visual Studio).
+    system("cls");
+}
+
+void pauseConsole()
+{
+    cout << "\nPress Enter to return to the main menu...";
+    cin.ignore(10000, '\n');
+    cin.get();
+}
+
 int main()
 {
     NetworkModule network(4, 101);
@@ -357,15 +389,16 @@ int main()
 
     int choice = -1;
 
-    cout << "Traffic Intersection Simulation started.\n";
-    cout << "Four intersections and twelve directed lanes are ready.\n";
-
     do
     {
+        clearConsole();
         displayMenu();
 
         if (!readInteger("Enter your choice: ", choice))
+        {
+            pauseConsole();
             continue;
+        }
 
         switch (choice)
         {
@@ -420,6 +453,9 @@ int main()
         default:
             cout << "Invalid choice. Please select from the menu.\n";
         }
+
+        if (choice != 0)
+            pauseConsole();
 
     } while (choice != 0);
 
