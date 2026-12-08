@@ -152,17 +152,6 @@ void HashTable::clear()
 
 HashTable::~HashTable()
 {
-    for (int i = 0; i < capacity; i++)
-    {
-        HashNode* current = table[i];
-
-        while (current != nullptr)
-        {
-            HashNode* temp = current;
-            current = current->next;
-            delete temp;
-        }
-    }
-
+    clear();
     delete[] table;
 }
